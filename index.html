@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A flower a day for Moni</title>
+<meta name="claude:search" content="A year-long digital garden with one flower to open each day. Each flower is drawn in coloured code letters on a black screen, rotates in 3D and blooms with a blue butterfly, then shows the flower's meaning and a short love note. A calendar of 365 days, a little like an advent calendar of flowers.">
+<meta name="theme-color" content="#ffd9e6">
+<meta name="color-scheme" content="light">
+<style>
+:root{--bg:#fff6f9;--grad:linear-gradient(165deg,#ffd3e2 0%,#ffe9f0 38%,#fff8fa 70%,#ffffff 100%);--ink:#3d1f2f;--dim:#9b6f84;--faint:#e3b8c9;--blue:#5f7fe8;--pink:#e2508b;--rose:#e2508b;--card:rgba(255,255,255,.72);--line:#f6cfdc;
+  --mono:ui-monospace,Menlo,Consolas,"Roboto Mono","Courier New",monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);}
+body{background:var(--grad) fixed;min-height:100vh;font:16px/1.55 var(--mono);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+
+<style>
+#garden{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.brand{font-size:12px;color:var(--dim);letter-spacing:.5px}
+#garden h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,9vw,52px);line-height:1.05;margin:6px 0 4px}
+#garden h1 em{color:var(--rose);font-style:italic}
+.sub{color:var(--dim);font-size:13px;margin:0}
+.today{margin:22px 0 8px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,#ffffff,#ffe6ef 90%);box-shadow:0 10px 30px rgba(226,80,139,.10)}
+.today .k{font-size:12px;color:var(--rose)}
+.today h2{font-family:var(--serif);font-weight:500;font-size:24px;margin:4px 0 12px;line-height:1.2}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#ee6a9f,#d9437f);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 16px rgba(217,67,127,.28)}
+.cta.glow{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px rgba(226,80,139,.18)}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--dim)}
+.stats b{color:var(--ink);font-weight:600}
+.keeps{display:flex;gap:8px;flex-wrap:wrap}
+.keep{flex:1 1 150px;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}
+.keep b{font-weight:600;white-space:nowrap}.keep small{color:var(--dim);margin-left:auto;white-space:nowrap;padding-left:8px}
+@media (max-width:520px){.keep{flex-basis:100%}}
+.heart{width:16px;height:16px;flex:none}
+.month{margin-top:26px}
+.month h3{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 8px;text-transform:lowercase}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:10px;color:var(--faint);text-align:center}
+.cell{aspect-ratio:1;min-height:40px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;position:relative;background:rgba(255,255,255,.55);color:#c497a9}
+.cell .g{font-weight:700;font-size:15px;line-height:1}
+.cell.locked .g{color:#efd3de}
+.cell.ready{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #f2a3c2,0 4px 12px rgba(226,80,139,.12)}
+.cell.ready .g{color:var(--rose);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.cell.open{color:var(--ink)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--rose)}
+.blank{aspect-ratio:1}
+.foot{margin-top:34px;font-size:12px;color:var(--faint);line-height:1.6}
+</style>
+<section id="garden" class="view on" aria-label="The garden">
+  <div class="brand">garden{moni} · 365 flowers</div>
+  <h1>A flower a day, <em>for Moni</em></h1>
+  <p class="sub">No pollen, no thorns, no wilting. One new bloom every day for a year.</p>
+  <div class="today" id="todayCard"></div>
+  <div class="syncbar" id="syncBar"></div>
+  <div class="keeps"><a class="keep" href="#keepsakes" id="favBtn"></a><a class="keep" href="#keepsakes" id="msBtn"></a></div>
+  <div id="months"></div>
+  <p class="foot">Each flower is drawn out of tiny letters of code. Tap any open day to see it again. New ones bloom at midnight.</p>
+</section>
+
+<style>
+#bloom{position:fixed;inset:0;background:var(--grad);z-index:5}
+#bloom.on{display:block}
+.stage{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 32%,#2e1636 0%,#190c23 48%,#0b0711 100%)}
+.stage .pill{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14);color:#f6e9f1}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;z-index:2}
+.pill{min-height:44px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid var(--line);color:var(--ink);font-size:13px;display:inline-flex;align-items:center;gap:6px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.arrows{display:flex;gap:6px}
+.arrows button{width:44px;padding:0;justify-content:center;font-size:18px}
+.arrows button:disabled{opacity:.25}
+#hud{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 60px);margin:0;font:11px/1.45 var(--mono);color:#8d7a93;white-space:pre;pointer-events:none;z-index:2}
+#hud::first-line{color:#e6d2e8}
+.panel{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(180deg,#fff0f5,#fff8fa 120px);border-radius:26px 26px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.35);z-index:3;max-height:50vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.dayline{font-size:12px;color:var(--dim);padding-right:56px}
+.fav{position:absolute;right:14px;top:14px;width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--rose);display:flex;align-items:center;justify-content:center}
+.fav svg{width:22px;height:22px}
+.fav.on svg path{fill:#e2508b;stroke:#e2508b}
+.fav.burst{animation:pop .6s ease}
+.lefts{display:flex;gap:6px}
+.kicker{font-size:12px;color:var(--pink);margin-top:2px}
+.panel h2{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.1;margin:4px 0 2px}
+.sci{font-size:12px;color:var(--dim);font-style:italic}
+.means{margin-top:8px;font-size:13px}
+.means span{color:var(--dim)}
+.msg{font-family:var(--serif);font-size:19px;line-height:1.5;margin:12px 0 0}
+.fact{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.55}
+.gemnote{margin-top:10px;font-size:12.5px;color:#2f86a6}
+@media (min-width:700px){
+  .panel{padding-left:max(28px,calc((100% - 640px)/2));padding-right:max(28px,calc((100% - 640px)/2))}
+  .panel h2{font-size:38px}.msg{font-size:23px}.dayline,.means,.sci{font-size:14px}.fact,.gemnote{font-size:14.5px}
+  #hud{font-size:12.5px}
+}
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+  .stage{right:400px}
+  .fav{position:static;margin-bottom:14px;flex:none}
+  .panel{left:auto;top:0;width:400px;border-radius:0;box-shadow:none;padding-left:34px!important;padding-right:34px!important;max-height:none;background:rgba(255,255,255,.7);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:40px 34px}
+  .panel h2{font-size:36px}.msg{font-size:21px}
+}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);opacity:0;visibility:hidden;background:#3d1f2f;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:50;transition:all .35s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+</style>
+<section id="bloom" class="view" aria-label="Today's flower">
+  <div class="stage">
+    <canvas id="cv" aria-label="A flower drawn in letters, slowly rotating"></canvas>
+    <div class="top">
+      <div class="lefts"><button class="pill" id="back">← garden</button><button class="pill" id="snd" aria-pressed="false">♪ off</button></div>
+      <div class="arrows"><button class="pill" id="prev" aria-label="Previous day">‹</button><button class="pill" id="next" aria-label="Next day">›</button></div>
+    </div>
+    <pre id="hud"></pre>
+    <div class="hearts" id="stageHearts" aria-hidden="true"></div>
+    <button class="polaroid" id="realPhoto" aria-label="See a real photo of this flower"><img id="realImg" alt=""><span>the real one <svg viewBox="0 0 32 32"><path d="M16 29C6 21 1 15 1 9.5 1 5 4.5 2 8.5 2c3 0 5.7 1.8 7.5 4.5C17.8 3.8 20.5 2 23.5 2 27.5 2 31 5 31 9.5 31 15 26 21 16 29z" fill="#e2508b"/></svg></span></button>
+  </div>
+  <div class="panel" id="panel"></div>
+</section>
+<style>
+#bqw{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:30;display:none;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border-radius:18px;background:radial-gradient(120% 90% at 50% 30%,#2e1636,#120916);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 26px rgba(60,10,40,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:width .6s cubic-bezier(.2,1.3,.4,1),height .6s cubic-bezier(.2,1.3,.4,1),bottom .3s}
+#bqw.show{display:flex}
+#bqw canvas{width:var(--bq,72px);height:calc(var(--bq,72px)*1.2);display:block;transition:width .6s cubic-bezier(.2,1.3,.4,1),height .6s cubic-bezier(.2,1.3,.4,1)}
+#bqw span{font-size:10.5px;color:#cdb6cf;white-space:nowrap}
+#bqw span b{color:#fff}
+#bqw.pop{animation:pop .7s ease}
+@keyframes pop{30%{transform:scale(1.12)}}
+#bqw .plus{position:absolute;top:-10px;right:-8px;background:var(--rose);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;opacity:0;transform:translateY(6px);transition:all .4s}
+#bqw .plus.on{opacity:1;transform:none}
+#garden{padding-bottom:calc(env(safe-area-inset-bottom) + 260px)}
+#bq{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 75% at 50% 32%,#2e1636 0%,#190c23 48%,#0b0711 100%)}
+#bq .pill{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14);color:#f6e9f1}
+#bq.on{display:block}
+#bqcv{position:absolute;inset:0;width:100%;height:100%}
+#bq .top{z-index:2}
+.bqinfo{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);background:#fff8fa;border-radius:26px 26px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.35);max-height:38vh;overflow:auto}
+.bqinfo h2{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 2px}
+.bqinfo p{margin:0;color:var(--dim);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.chips i{font-style:normal;margin-right:5px}
+</style>
+<button id="bqw" aria-label="Your bouquet of collected flowers"><canvas id="bqwcv"></canvas><span><b id="bqn">0</b> in your bouquet</span><em class="plus" id="bqplus">+1</em></button>
+<section id="bq" class="view" aria-label="Your bouquet">
+  <canvas id="bqcv" aria-label="All of your collected flowers, wrapped together as one bouquet"></canvas>
+  <div class="top"><button class="pill" id="bqclose">← back</button><span></span></div>
+  <div class="bqinfo" id="bqinfo"></div>
+</section>
+<style>
+#keep{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+#keep h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:22px 0 4px}
+#keep .sub{margin-bottom:12px}
+.favlist{display:grid;gap:10px}
+.favitem{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.favitem .h{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--dim)}
+.favitem .h b{color:var(--ink);font-size:14px;font-weight:600}
+.favitem p{font-family:var(--serif);font-size:17px;line-height:1.45;margin:6px 0 0;color:var(--ink)}
+.empty{padding:22px;border-radius:16px;border:1px dashed #efb3c9;color:var(--dim);font-size:13px;text-align:center}
+.mslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ms{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:96px}
+.ms .n{font-size:11px;color:var(--dim)}
+.ms b{display:block;font-family:var(--serif);font-weight:500;font-size:18px;margin-top:4px;line-height:1.2}
+.ms.on{border-color:#f0c98a;background:linear-gradient(150deg,#fff4dc,#ffffff)}
+.ms.on .n{color:#b9822a}
+.ms.off b{color:#e6bccd}
+#surprise{position:fixed;inset:0;z-index:60;background:rgba(255,226,236,.72);display:none;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#surprise.on{display:flex}
+.scard{width:min(440px,100%);border-radius:24px;padding:26px 24px 22px;background:linear-gradient(160deg,#fff6e4,#ffffff 45%,#ffeef4);border:1px solid #f0c98a;box-shadow:0 20px 50px rgba(185,130,42,.18);text-align:center;animation:rise .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{transform:translateY(30px) scale(.95);opacity:0}}
+.scard .k{font-size:12px;color:#b9822a}
+.scard .big{font:700 54px/1 var(--mono);color:#d89a2c;margin:10px 0 2px;letter-spacing:-1px}
+.scard h3{font-family:var(--serif);font-weight:500;font-size:26px;margin:6px 0 10px}
+.scard p{font-family:var(--serif);font-size:18px;line-height:1.5;margin:0 0 18px;text-align:left}
+.scard .gift{font-size:12.5px;color:#b9822a;margin:-6px 0 18px}
+</style>
+<section id="keep" class="view" aria-label="Favourites and surprises">
+  <a class="pill" href="#" id="keepBack" style="text-decoration:none">← garden</a>
+  <h2>Pressed flowers</h2>
+  <p class="sub">The notes you loved most, kept in one place.</p>
+  <div class="favlist" id="favlist"></div>
+  <h2>Surprises</h2>
+  <p class="sub">Little things that unlock as your bouquet grows.</p>
+  <div class="mslist" id="mslist"></div>
+  <h2>Secrets</h2>
+  <p class="sub">Hidden around the garden. Can you find them all?</p>
+  <div class="mslist" id="seclist"></div>
+</section>
+<div id="surprise" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="scard" id="scard"></div></div>
+<style>
+.polaroid{position:absolute;right:14px;bottom:20px;z-index:2;width:112px;padding:7px 7px 6px;background:#fffdfb;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);transform:rotate(5deg) translateY(16px);opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,1.3,.4,1),bottom .3s}
+.polaroid.on{opacity:1;transform:rotate(5deg)}
+.polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:#eee}
+.polaroid span{display:flex;align-items:center;justify-content:center;gap:4px;font:600 10.5px/1.2 var(--serif);font-style:italic;color:#7a4a60;margin-top:5px}
+.polaroid svg{width:11px;height:11px}
+@media (min-width:700px){.polaroid{width:150px}.polaroid span{font-size:12px}}
+#photoBox{position:fixed;inset:0;z-index:70;background:rgba(14,6,16,.86);display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#photoBox.on{display:flex}
+#photoBox img{width:min(88vw,62vh,560px);aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#photoBox h3{font-family:var(--serif);font-weight:500;color:#fff;font-size:26px;margin:16px 0 2px}
+#photoBox p{color:#cdb6cf;font-size:12px;margin:0;text-align:center;max-width:520px;line-height:1.6}
+#photoBox a{color:#f2a3c2}
+.credit{margin-top:10px;font-size:11px;color:#b48a9c;line-height:1.5}
+.credit a{color:#b48a9c}
+.favitem{display:grid!important;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.favitem img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+/* floating hearts */
+.hearts{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#bgHearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#garden,#keep{position:relative;z-index:1}
+.hearts i,#bgHearts i{position:absolute;bottom:-60px;display:block;animation:floatUp linear infinite}
+.hearts i svg,#bgHearts i svg{display:block;width:100%;height:100%;animation:sway ease-in-out infinite alternate}
+@keyframes floatUp{0%{transform:translateY(0);opacity:0}8%{opacity:var(--o)}85%{opacity:var(--o)}100%{transform:translateY(-115vh);opacity:0}}
+@keyframes sway{from{transform:translateX(calc(var(--sw)*-1)) rotate(var(--r1))}to{transform:translateX(var(--sw)) rotate(var(--r2))}}
+.burst{position:fixed;pointer-events:none;z-index:80}
+.burst i{position:absolute;left:0;top:0;display:block;animation:pop2 var(--d) cubic-bezier(.15,.8,.3,1) forwards}
+.burst i svg{width:100%;height:100%;display:block}
+@keyframes pop2{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(var(--rot));opacity:0}}
+</style>
+<div id="bgHearts" aria-hidden="true"></div>
+<style>
+.syncbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.syncbar:empty{display:none}
+.presence{font-size:13px;color:var(--dim)}
+.nudge{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--rose);font-weight:700;font-size:13px}
+.nudge .heart{width:18px;height:18px}
+.linkbtn{min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);border:1px dashed #f2a3c2;color:var(--rose);font-size:13px}
+.cell.talk::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.tog{margin:14px 0 6px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.tog summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 14px;font-size:13.5px;color:var(--ink)}
+.tog summary::-webkit-details-marker{display:none}
+.tog summary span{display:inline-flex;align-items:center;gap:8px;color:var(--rose);font-weight:700}
+.tog summary .heart{width:17px;height:17px}
+.tog summary small{color:var(--dim);font-size:12px}
+.thread{display:flex;flex-direction:column;gap:8px;padding:4px 12px 10px}
+.bub{max-width:85%;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.45}
+.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub small{display:block;margin-top:3px;font-size:10.5px;opacity:.75}
+.bub.me{align-self:flex-end;background:linear-gradient(135deg,#ee6a9f,#d9437f);color:#fff;border-bottom-right-radius:5px}
+.bub.you{align-self:flex-start;background:#ffeef4;color:var(--ink);border-bottom-left-radius:5px}
+.hint{font-size:12.5px;color:var(--dim);padding:2px 2px 4px}
+.replyf{display:flex;gap:8px;align-items:flex-end;padding:0 12px 12px}
+.replyf textarea{flex:1;min-height:48px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:16px/1.4 var(--mono);color:var(--ink);background:#fffafc}
+.replyf .cta{min-height:48px;padding:0 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:0 12px 14px}
+.pgrid figure{margin:0;position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#f6dbe5;cursor:pointer}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid figcaption{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.addph{aspect-ratio:1;border-radius:12px;border:1.5px dashed #f2a3c2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--rose);cursor:pointer;background:#fffafc}
+.addph input{position:absolute;width:1px;height:1px;opacity:0}
+.addph span{font-size:26px;line-height:1}.addph small{font-size:11px}
+#photoBox.own img{aspect-ratio:auto;object-fit:contain;width:auto;height:auto;max-width:92vw;max-height:72vh}
+#auth{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:var(--grad)}
+#auth.on{display:flex}
+#auth form{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 22px;box-shadow:0 20px 50px rgba(226,80,139,.18)}
+#auth h2{font-family:var(--serif);font-weight:500;font-size:28px;margin:0 0 4px;color:var(--ink)}
+#auth p{font-size:13px;color:var(--dim);margin:0 0 16px}
+#auth label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+#auth input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font:16px var(--mono);color:var(--ink);background:#fffafc}
+#auth .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#auth .row .cta{flex:1 1 140px;justify-content:center;border:0}
+#auth .ghost{background:#fff;color:var(--rose);border:1px solid #f2a3c2;box-shadow:none}
+#authMsg{min-height:20px;margin:12px 0 0!important;color:var(--rose)!important}
+#authLocal{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:var(--dim);font-size:12.5px;text-decoration:underline}
+</style>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Sign in to our garden"><form id="authForm">
+  <h2>Our garden</h2><p>Sign in so we both see the same flowers, replies and photos.</p>
+  <label for="authEmail">email</label><input id="authEmail" type="email" autocomplete="email" required>
+  <label for="authPass">password</label><input id="authPass" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="row"><button class="cta" type="submit" id="authIn">sign in</button><button class="cta ghost" type="submit" id="authNew">first time? create</button></div>
+  <p id="authMsg" role="status"></p>
+  <button type="button" id="authLocal">just look on this device</button>
+</form></div>
+<div id="photoBox" role="dialog" aria-modal="true" aria-label="Real photo of the flower"><img id="pbImg" alt=""><h3 id="pbName"></h3><p id="pbCredit"></p><p style="margin-top:14px">tap anywhere to close</p></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ---------- flower catalogue ----------
+// Each species: name, sci, means (love meaning), fact, token (letters it is drawn with),
+// and build(b) which returns {layers, centers, extras} for the geometry engine.
+const C = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+
+function rosette(o){
+  // o: count, size, dark, mid, light, open(0..1.5), wave, k, tip, cup
+  const L = [];
+  for (let k = 0; k < o.count; k++){
+    const q = k/(o.count-1);
+    const a = 4 + 62*Math.pow(q,1.15)*o.open;
+    L.push({n:1, off: k*137.508, L: o.size*(0.72+0.48*q), W: o.size*(0.42+0.40*q)*(o.wmul||1),
+      a, b: a + 18 + 40*q*o.open, ca: 4, cb: -6, r0: 0.03+0.10*q, k: o.k||1.7, tip: o.tip||0.78,
+      cup: (o.cup||0.35)*(1-0.4*q), wave: o.wave||0, c0: o.dark, c1: o.mid, c2: o.light, inner: 1-q});
+  }
+  return L;
+}
+function ring(n, o){ return Object.assign({n}, o); }
+
+const FLORA = {
+  orchid:{name:"Blue Orchid", sci:"Vanda coerulea", token:"orchid", main:C("#5f7fe8"),
+    means:"Rare, one-of-a-kind love",
+    fact:"Truly blue orchids barely exist. Vanda coerulea is one of the few, and it grows wild in the hills of Northeast India.",
+    build:()=>({layers:[
+      ring(3,{off:90,L:1.05,W:.24,a:72,b:96,k:1.1,tip:.92,cup:.15,c0:C("#dfe8ff"),c1:C("#8aa6f7"),c2:C("#3d56cf"),check:1}),
+      ring(1,{off:-30,L:.95,W:.46,a:70,b:92,k:1.5,tip:.74,cup:.1,c0:C("#e6edff"),c1:C("#7e9cf5"),c2:C("#3a52c9"),check:1}),
+      ring(1,{off:210,L:.95,W:.46,a:70,b:92,k:1.5,tip:.74,cup:.1,c0:C("#e6edff"),c1:C("#7e9cf5"),c2:C("#3a52c9"),check:1}),
+      ring(1,{off:-90,L:.72,W:.3,a:55,b:120,k:1.6,tip:.8,cup:.7,c0:C("#f4f0ff"),c1:C("#3b4bb0"),c2:C("#24318a"),spots:C("#1a2370")})],
+      centers:[{type:"bud",r:.09,c:C("#f6f7ff"),y:.05}]})},
+  pinkorchid:{name:"Pink Orchid", sci:"Phalaenopsis", token:"orchid", main:C("#ef8fc0"),
+    means:"Grace, joy and quiet adoration",
+    fact:"A single orchid plant can keep its flowers for two or three months. Patient, like good love.",
+    build:()=>({layers:[
+      ring(3,{off:90,L:1.0,W:.3,a:76,b:94,k:1.2,tip:.85,cup:.1,c0:C("#fff0f7"),c1:C("#f6a9cf"),c2:C("#e77fb5")}),
+      ring(1,{off:-30,L:.95,W:.55,a:74,b:92,k:1.6,tip:.72,cup:.08,c0:C("#fff3f9"),c1:C("#f7b3d4"),c2:C("#ee8cc0")}),
+      ring(1,{off:210,L:.95,W:.55,a:74,b:92,k:1.6,tip:.72,cup:.08,c0:C("#fff3f9"),c1:C("#f7b3d4"),c2:C("#ee8cc0")}),
+      ring(1,{off:-90,L:.62,W:.26,a:60,b:115,k:1.5,tip:.8,cup:.7,c0:C("#ffe680"),c1:C("#d6336c"),c2:C("#a01350"),spots:C("#7a0c3a")})],
+      centers:[{type:"bud",r:.08,c:C("#fff8fb"),y:.05}]})},
+  redrose:{name:"Red Rose", sci:"Rosa", token:"rose", main:C("#d01c3c"),
+    means:"Deep, romantic love",
+    fact:"In the Victorian language of flowers, the deeper the red, the deeper the feeling.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#5e0618"),mid:C("#b8102e"),light:C("#ff4d6a"),open:1})})},
+  pinkrose:{name:"Pink Rose", sci:"Rosa", token:"rose", main:C("#f496a6"),
+    means:"Admiration, sweetness and gratitude",
+    fact:"Pink roses were one of the first roses to be grown in gardens, hundreds of years ago.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#80223a"),mid:C("#f08aa0"),light:C("#ffd0da"),open:1.05})})},
+  whiterose:{name:"White Rose", sci:"Rosa", token:"rose", main:C("#f5efe6"),
+    means:"New beginnings and a love that's true",
+    fact:"White roses are a wedding classic. Very on theme for the technically engaged.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#9c8f7a"),mid:C("#efe7da"),light:C("#ffffff"),open:1})})},
+  yellowrose:{name:"Yellow Rose", sci:"Rosa", token:"rose", main:C("#ffd24a"),
+    means:"Joy, warmth and friendship",
+    fact:"Yellow roses mean friendship, and you're my best friend, so this one's important too.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#8a5a00"),mid:C("#f7c22c"),light:C("#fff2a8"),open:1.05})})},
+  peachrose:{name:"Peach Rose", sci:"Rosa", token:"rose", main:C("#ffb48a"),
+    means:"Sincerity and thankfulness",
+    fact:"Peach roses are often given to say 'thank you'. So: thank you, for you.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#9c4a2a"),mid:C("#ffa77d"),light:C("#ffe0cc"),open:1.05})})},
+  lavenderrose:{name:"Lavender Rose", sci:"Rosa", token:"rose", main:C("#b79ae8"),
+    means:"Love at first sight",
+    fact:"Lavender roses don't grow wild. People bred them, which feels right: some loves you have to make on purpose.",
+    build:()=>({layers:rosette({count:17,size:.62,dark:C("#4b2f7a"),mid:C("#ae90e4"),light:C("#ece0ff"),open:1})})},
+  stargazer:{name:"Stargazer Lily", sci:"Lilium 'Stargazer'", token:"lily", main:C("#f45ea8"),
+    means:"Wonder, and wishes coming true",
+    fact:"It's called Stargazer because its flowers face up at the sky instead of nodding down.",
+    build:()=>({layers:[
+      ring(3,{off:30,L:1.2,W:.36,a:24,b:160,k:1,tip:1,cup:.22,wave:.05,c0:C("#d8e88a"),c1:C("#f25aa6"),c2:C("#fff2f8"),edge:C("#fff2f8"),spots:C("#7a002c")}),
+      ring(3,{off:90,L:1.2,W:.24,a:26,b:170,k:1,tip:1,cup:.2,wave:.05,c0:C("#d8e88a"),c1:C("#f25aa6"),c2:C("#fff2f8"),edge:C("#fff2f8"),spots:C("#7a002c")})],
+      centers:[{type:"stamens",n:6,reach:.7,spread:.45,c:C("#e0e2ac"),tip:C("#a43c10")}]})},
+  whitelily:{name:"White Lily", sci:"Lilium candidum", token:"lily", main:C("#f8f6ee"),
+    means:"Devotion and a pure heart",
+    fact:"Florists often snip the pollen out of lilies. This one never had any.",
+    build:()=>({layers:[
+      ring(3,{off:30,L:1.2,W:.36,a:22,b:150,k:1,tip:1,cup:.22,c0:C("#cfe59a"),c1:C("#fffdf5"),c2:C("#ffffff")}),
+      ring(3,{off:90,L:1.18,W:.26,a:24,b:158,k:1,tip:1,cup:.2,c0:C("#cfe59a"),c1:C("#fffdf5"),c2:C("#ffffff")})],
+      centers:[{type:"stamens",n:6,reach:.7,spread:.45,c:C("#e6edc0"),tip:C("#e8eab0")}]})},
+  redtulip:{name:"Red Tulip", sci:"Tulipa", token:"tulip", main:C("#e02b45"),
+    means:"A declaration of love",
+    fact:"Tulips keep growing after they're cut, sometimes a couple of centimetres in the vase.",
+    build:()=>({layers:[
+      ring(3,{off:0,L:1.45,W:.68,a:6,b:22,ca:2,cb:-2,k:1.8,tip:.8,cup:.55,c0:C("#2c6e3a"),c1:C("#d3163a"),c2:C("#ff5268")}),
+      ring(3,{off:60,L:1.38,W:.64,a:2,b:12,ca:0,cb:-4,k:1.8,tip:.8,cup:.55,c0:C("#2c6e3a"),c1:C("#b80f30"),c2:C("#ff4560")})]})},
+  pinktulip:{name:"Pink Tulip", sci:"Tulipa", token:"tulip", main:C("#ff8db3"),
+    means:"Affection and happiness",
+    fact:"Tulips bend towards the light even after they're cut. I bend towards you, same thing.",
+    build:()=>({layers:[
+      ring(3,{off:0,L:1.45,W:.68,a:8,b:26,ca:2,cb:-2,k:1.8,tip:.8,cup:.55,c0:C("#3d7a45"),c1:C("#f27aa6"),c2:C("#ffd2e2")}),
+      ring(3,{off:60,L:1.38,W:.64,a:3,b:14,ca:0,cb:-4,k:1.8,tip:.8,cup:.55,c0:C("#3d7a45"),c1:C("#ea6a99"),c2:C("#ffc6da")})]})},
+  daisy:{name:"Daisy", sci:"Bellis perennis", token:"daisy", main:C("#ffffff"),
+    means:"Loyal love",
+    fact:"'Daisy' comes from 'day's eye': it opens in the morning and closes at night.",
+    build:()=>({layers:[ring(22,{L:.95,W:.11,a:78,b:98,k:1,tip:.88,cup:.15,c0:C("#f4e6a8"),c1:C("#ffffff"),c2:C("#ffffff"),edge:C("#f6c3d0")})],
+      centers:[{type:"disk",R:.26,H:.1,c:C("#f2a81e"),c2:C("#ffd75a")}]})},
+  sunflower:{name:"Sunflower", sci:"Helianthus", token:"sunflower", main:C("#ffc21a"),
+    means:"Adoration and loyalty",
+    fact:"Young sunflowers follow the sun across the sky. I do the same thing with you.",
+    build:()=>({layers:[
+      ring(22,{L:.85,W:.15,a:80,b:98,k:1.1,tip:.95,cup:.25,c0:C("#c97a00"),c1:C("#ffc21a"),c2:C("#ffe066"),r0:.5}),
+      ring(22,{off:8,L:.8,W:.15,a:68,b:88,k:1.1,tip:.95,cup:.25,c0:C("#b86e00"),c1:C("#f5b30f"),c2:C("#ffd84d"),r0:.48})],
+      centers:[{type:"disk",R:.55,H:.12,c:C("#3a2008"),c2:C("#7a4a12")}]})},
+  lotus:{name:"Lotus", sci:"Nelumbo nucifera", token:"lotus", main:C("#f59bc0"),
+    means:"Pure love that rises above everything",
+    fact:"The lotus is India's national flower. It grows out of mud and still comes up spotless.",
+    build:()=>({layers:[
+      ring(8,{L:1.1,W:.3,a:28,b:42,k:.9,tip:1,cup:.4,c0:C("#ffffff"),c1:C("#fbd3e4"),c2:C("#e8528f")}),
+      ring(8,{off:22.5,L:1.2,W:.34,a:52,b:72,k:.9,tip:1,cup:.4,c0:C("#ffffff"),c1:C("#fbd3e4"),c2:C("#e05088")}),
+      ring(10,{off:9,L:1.15,W:.34,a:80,b:98,k:.9,tip:1,cup:.35,c0:C("#ffffff"),c1:C("#f8c6da"),c2:C("#d9457e")})],
+      centers:[{type:"disk",R:.28,H:.02,c:C("#c8d24a"),c2:C("#f1e27a")}]})},
+  cherry:{name:"Cherry Blossom", sci:"Prunus serrulata", token:"sakura", main:C("#ffc4d8"),
+    means:"Beauty, and love that's worth noticing",
+    fact:"In Japan, people picnic under cherry blossoms because they only last about a week. Hanami.",
+    build:()=>{ const L=[],Cs=[]; [[0,0,0,0],[.75,-.35,.2,-1],[-.7,-.3,-.25,1]].forEach(([x,y,z,t],i)=>{
+        const ax=[x*.6,1,z*.6]; L.push(ring(5,{at:[x,y,z],axis:ax,off:i*20,L:.55,W:.3,a:72,b:96,k:1.6,tip:.7,cup:.12,notch:1,c0:C("#ff9cbf"),c1:C("#ffd1e1"),c2:C("#fff3f7")}));
+        Cs.push({type:"stamens",n:10,reach:.26,spread:.2,c:C("#ffd1e1"),tip:C("#e8a020"),at:[x,y,z],axis:ax,thin:1}); });
+      return {layers:L, centers:Cs}; }},
+  hibiscus:{name:"Hibiscus", sci:"Hibiscus rosa-sinensis", token:"gudhal", main:C("#e6203f"),
+    means:"Delicate beauty",
+    fact:"Gudhal flowers only last a day or so on the plant, so every one is a little event.",
+    build:()=>({layers:[ring(5,{L:1.25,W:.62,a:48,b:104,k:1.7,tip:.72,cup:.12,wave:.06,c0:C("#6b001c"),c1:C("#e0203f"),c2:C("#ff6a78")})],
+      centers:[{type:"column",len:1.0,c:C("#f2d7a0"),tip:C("#f4b400")}]})},
+  marigold:{name:"Marigold", sci:"Tagetes", token:"genda", main:C("#ff9a1a"),
+    means:"Warmth, celebration and sunshine",
+    fact:"Genda is the flower of Indian celebrations, strung into garlands for weddings and festivals.",
+    build:()=>({layers:rosette({count:30,size:.64,dark:C("#b34700"),mid:C("#ff8c12"),light:C("#ffc45a"),open:1.15,wave:.07,wmul:.8})})},
+  jasmine:{name:"Jasmine", sci:"Jasminum sambac", token:"mogra", main:C("#fbfbf4"),
+    means:"Love, and sweetness",
+    fact:"In India, mogra is woven into gajras and worn in the hair. It's famous for its scent, minus the sneezing here.",
+    build:()=>{ const L=[]; [[0,0,0],[.55,-.25,.25],[-.5,-.3,-.2]].forEach(([x,y,z],i)=>{
+        const ax=[x*.5,1,z*.5]; L.push(ring(5,{at:[x,y,z],axis:ax,off:i*30,L:.42,W:.17,a:86,b:94,k:1.3,tip:.8,cup:.1,c0:C("#f0f2d8"),c1:C("#ffffff"),c2:C("#ffffff")}));
+        L.push(ring(5,{at:[x,y+.02,z],axis:ax,off:i*30+36,L:.32,W:.15,a:50,b:72,k:1.3,tip:.8,cup:.2,c0:C("#f0f2d8"),c1:C("#ffffff"),c2:C("#ffffff")})); });
+      return {layers:L}; }},
+  lavender:{name:"Lavender", sci:"Lavandula", token:"lavender", main:C("#9a7fe0"),
+    means:"Devotion",
+    fact:"The name is usually traced to the Latin 'lavare', to wash. It used to scent bathwater.",
+    build:()=>({layers:[], centers:[{type:"spike",at:[0,-.6,0],h:1.9,c:C("#7b5fd0"),c2:C("#b39cf0")},
+      {type:"spike",at:[.45,-.9,.2],h:1.5,c:C("#7558c8"),c2:C("#a68be8"),lean:.25},
+      {type:"spike",at:[-.42,-1,-.25],h:1.45,c:C("#6e52c0"),c2:C("#a68be8"),lean:-.25}]})},
+  forget:{name:"Forget-me-not", sci:"Myosotis", token:"remember", main:C("#6fa6ff"),
+    means:"True love, remembered",
+    fact:"Legend says a knight picking these for his love slipped into a river and threw them to her shouting 'forget me not!'",
+    build:()=>{ const L=[],Cs=[]; for(let i=0;i<9;i++){ const a=i*2.4, r=i?(.25+.12*i):0;
+        const at=[Math.cos(a)*r*.8,-.04*i,Math.sin(a)*r*.8], ax=[at[0]*.7,1,at[2]*.7];
+        L.push(ring(5,{at,axis:ax,off:i*17,L:.24,W:.13,a:84,b:92,k:1.5,tip:.72,cup:.1,c0:C("#ffffff"),c1:C("#7fb2ff"),c2:C("#5a92f0")}));
+        Cs.push({type:"disk",R:.05,H:.02,c:C("#f2c94c"),c2:C("#fff3b0"),at,axis:ax}); }
+      return {layers:L, centers:Cs}; }},
+  hydrangea:{name:"Blue Hydrangea", sci:"Hydrangea macrophylla", token:"hydrangea", main:C("#7a9cf0"),
+    means:"Heartfelt feelings",
+    fact:"Hydrangeas turn blue in acidic soil and pink in alkaline soil. This one picked blue for you.",
+    build:()=>{ const L=[]; const N=34; for(let i=0;i<N;i++){ const y=1-(i+.5)/N*1.2, rr=Math.sqrt(Math.max(0,1-y*y)), t=i*2.39996;
+        const d=[rr*Math.sin(t),y,rr*Math.cos(t)]; if(d[1]<-.2) continue;
+        L.push(ring(4,{at:[d[0]*.85,d[1]*.7-.2,d[2]*.85],axis:d,off:i*23,L:.25,W:.17,a:84,b:92,k:1.6,tip:.7,cup:.1,c0:C("#d8e0ff"),c1:C("#8fa9f4"),c2:C("#6a86e6")})); }
+      return {layers:L}; }},
+  peony:{name:"Pink Peony", sci:"Paeonia", token:"peony", main:C("#f7a1b8"),
+    means:"Romance and a happy life together",
+    fact:"A peony plant can bloom in the same spot for decades. Some go for over a hundred years.",
+    build:()=>({layers:rosette({count:28,size:.62,dark:C("#b8486a"),mid:C("#f59ab2"),light:C("#ffe0e8"),open:1.15,wave:.05,wmul:1.15,tip:.7})})},
+  carnation:{name:"Red Carnation", sci:"Dianthus", token:"carnation", main:C("#e2234a"),
+    means:"Deep love and admiration",
+    fact:"Carnation flowers can last two to three weeks in a vase. Stubborn, in the best way.",
+    build:()=>({layers:rosette({count:26,size:.55,dark:C("#7a0c24"),mid:C("#dc1f45"),light:C("#ff6b84"),open:1.2,wave:.12,tip:.95})})},
+  camellia:{name:"Pink Camellia", sci:"Camellia japonica", token:"camellia", main:C("#f590b0"),
+    means:"Longing for someone far away",
+    fact:"Tea comes from a camellia, Camellia sinensis. So every chai you drink is a little bit of this flower.",
+    build:()=>({layers:rosette({count:15,size:.66,dark:C("#a83a60"),mid:C("#f48aac"),light:C("#ffd6e4"),open:1.35,k:2,tip:.7})})},
+  redcamellia:{name:"Red Camellia", sci:"Camellia japonica", token:"camellia", main:C("#d0213e"),
+    means:"You're a flame in my heart",
+    fact:"Camellias bloom in winter, when almost nothing else does.",
+    build:()=>({layers:rosette({count:15,size:.66,dark:C("#5e0618"),mid:C("#cf1d3c"),light:C("#ff6170"),open:1.35,k:2,tip:.7}),
+      centers:[{type:"stamens",n:14,reach:.25,spread:.18,c:C("#fff2b0"),tip:C("#f4c430"),thin:1}]})},
+  dahlia:{name:"Dahlia", sci:"Dahlia", token:"dahlia", main:C("#d63384"),
+    means:"Commitment and a lasting bond",
+    fact:"Every dahlia petal is arranged in a near-perfect spiral, the same maths as a pinecone.",
+    build:()=>({layers:[0,1,2,3,4].map(i=>ring(13,{off:i*13.8,L:.55+.12*i,W:.14+.02*i,a:14+18*i,b:22+20*i,k:1.1,tip:.95,cup:.8,c0:C("#6b0a3c"),c1:C("#d63384"),c2:C("#ffb3d1"),r0:.02*i}))})},
+  cosmos:{name:"Cosmos", sci:"Cosmos bipinnatus", token:"cosmos", main:C("#f48cc0"),
+    means:"Harmony and joy in love",
+    fact:"Its name comes from the Greek 'kosmos', meaning order and harmony.",
+    build:()=>({layers:[ring(8,{L:.9,W:.3,a:80,b:94,k:1.8,tip:.76,cup:.1,notch:1,c0:C("#b6236f"),c1:C("#f48cc0"),c2:C("#ffd6ea")})],
+      centers:[{type:"disk",R:.15,H:.08,c:C("#e6a400"),c2:C("#ffd84d")}]})},
+  magnolia:{name:"Magnolia", sci:"Magnolia", token:"magnolia", main:C("#f8d4e4"),
+    means:"Dignity, and a love that endures",
+    fact:"Magnolias are so old they evolved before bees existed. Beetles pollinated them.",
+    build:()=>({layers:[
+      ring(3,{L:1.2,W:.44,a:30,b:58,k:1.4,tip:.8,cup:.5,c0:C("#c04f86"),c1:C("#f6c4da"),c2:C("#ffffff")}),
+      ring(6,{off:30,L:1.0,W:.38,a:12,b:26,k:1.4,tip:.8,cup:.6,c0:C("#b84a80"),c1:C("#f2bdd5"),c2:C("#fff8fb")})],
+      centers:[{type:"bud",r:.12,c:C("#e9e2a0"),y:.25}]})},
+  gardenia:{name:"Gardenia", sci:"Gardenia jasminoides", token:"gardenia", main:C("#fbf7ea"),
+    means:"Secret love and joy",
+    fact:"Gardenias were once a classic flower to pin on a coat for a date.",
+    build:()=>({layers:rosette({count:16,size:.62,dark:C("#cfc6a8"),mid:C("#fbf7ea"),light:C("#ffffff"),open:1.35,k:1.9,tip:.72})})},
+  iris:{name:"Iris", sci:"Iris", token:"iris", main:C("#7b5fd6"),
+    means:"I have a message for you",
+    fact:"Iris was the Greek messenger goddess who travelled on rainbows. Fitting, for a daily message.",
+    build:()=>({layers:[
+      ring(3,{L:1.1,W:.42,a:96,b:142,k:1.5,tip:.75,cup:.25,stripe:C("#ffd23f"),c0:C("#4b2f9e"),c1:C("#7b5fd6"),c2:C("#5a3fbf")}),
+      ring(3,{off:60,L:.95,W:.36,a:6,b:24,k:1.5,tip:.75,cup:.45,c0:C("#6c50c8"),c1:C("#a08ae8"),c2:C("#c4b4f5")})]})},
+  mum:{name:"Chrysanthemum", sci:"Chrysanthemum", token:"guldaudi", main:C("#ffd84d"),
+    means:"Love, and a long happy life",
+    fact:"In Japan, the chrysanthemum is the emperor's flower, on the imperial seal itself.",
+    build:()=>({layers:[0,1,2,3].map(i=>ring(16,{off:i*11,L:.6+.13*i,W:.09,a:16+24*i,b:28+24*i,k:1,tip:.9,cup:.55,c0:C("#c9900a"),c1:C("#ffd84d"),c2:C("#fff2b0")}))})},
+  gerbera:{name:"Gerbera", sci:"Gerbera jamesonii", token:"gerbera", main:C("#f6a9bf"),
+    means:"Cheerfulness",
+    fact:"Gerberas are the fifth most popular cut flower in the world. Cheerful sells.",
+    build:()=>({layers:[
+      ring(22,{L:.95,W:.13,a:84,b:94,k:1.1,tip:.85,cup:.15,c0:C("#d9708f"),c1:C("#f6a9bf"),c2:C("#ffd9e4"),r0:.28}),
+      ring(22,{off:8,L:.8,W:.12,a:72,b:86,k:1.1,tip:.85,cup:.2,c0:C("#c9617f"),c1:C("#f29ab3"),c2:C("#ffcbd9"),r0:.26})],
+      centers:[{type:"disk",R:.3,H:.06,c:C("#4a2a08"),c2:C("#e6b030")}]})},
+  aster:{name:"Aster", sci:"Aster", token:"aster", main:C("#a98be8"),
+    means:"Love and patience",
+    fact:"'Aster' is Greek for star. A little purple star for you.",
+    build:()=>({layers:[ring(26,{L:.8,W:.08,a:76,b:96,k:1,tip:.9,cup:.2,c0:C("#6c4bc0"),c1:C("#a98be8"),c2:C("#d8c8ff")})],
+      centers:[{type:"disk",R:.2,H:.08,c:C("#e6a400"),c2:C("#ffd84d")}]})},
+  zinnia:{name:"Zinnia", sci:"Zinnia elegans", token:"zinnia", main:C("#ff5d8f"),
+    means:"Thinking of you when you're far away",
+    fact:"In the Victorian language of flowers, zinnias meant thoughts of an absent friend. Delhi to Ahmedabad counts.",
+    build:()=>({layers:[0,1,2].map(i=>ring(12,{off:i*15,L:.72-.12*i,W:.26-.03*i,a:84-20*i,b:96-18*i,k:1.8,tip:.72,cup:.15,c0:C("#a8163f"),c1:C("#ff5d8f"),c2:C("#ffb0c8"),r0:.06})),
+      centers:[{type:"disk",R:.1,H:.06,c:C("#e6a400"),c2:C("#ffe680")}]})},
+  morning:{name:"Morning Glory", sci:"Ipomoea", token:"glory", main:C("#4f74e8"),
+    means:"Affection",
+    fact:"Morning glories open at sunrise and close by the afternoon. Morning people, unlike me.",
+    build:()=>({layers:[ring(5,{L:1.1,W:.78,a:26,b:80,k:2,tip:.72,cup:.15,star:1,c0:C("#ffffff"),c1:C("#6f8ef0"),c2:C("#3657d6")})],
+      centers:[{type:"bud",r:.06,c:C("#fff6d0"),y:.2}]})},
+  plumeria:{name:"Plumeria", sci:"Plumeria", token:"champa", main:C("#fff4d6"),
+    means:"Devotion and new beginnings",
+    fact:"In India it's called champa, and it's often planted near temples.",
+    build:()=>({layers:[ring(5,{L:.85,W:.36,a:80,b:92,k:1.8,tip:.74,cup:.08,twist:.25,c0:C("#ffc21a"),c1:C("#fff1c2"),c2:C("#ffffff")})]})},
+  ranunculus:{name:"Ranunculus", sci:"Ranunculus asiaticus", token:"ranunculus", main:C("#ff8a6a"),
+    means:"I'm dazzled by your charm",
+    fact:"A single ranunculus can hold more than a hundred tissue-thin petals.",
+    build:()=>({layers:rosette({count:34,size:.5,dark:C("#a33a1e"),mid:C("#ff8a6a"),light:C("#ffd0bf"),open:.9,cup:.5,k:2.1,tip:.72})})},
+  periwinkle:{name:"Periwinkle", sci:"Catharanthus roseus", token:"sadabahar", main:C("#e87ab8"),
+    means:"Sweet memories",
+    fact:"In India it's sadabahar, 'always in bloom', because it flowers all year round. Like this garden.",
+    build:()=>({layers:[ring(5,{L:.7,W:.4,a:84,b:92,k:1.9,tip:.7,cup:.06,twist:.3,c0:C("#b0236a"),c1:C("#ee8cc4"),c2:C("#ffd6ec")})],
+      centers:[{type:"bud",r:.06,c:C("#8a1550"),y:.02}]})}
+};
+const FLORA_KEYS = Object.keys(FLORA);
+
+const GEMS = {
+  diamond:{name:"Diamond", month:"April", who:"Monika, 3 April", c:C("#eef4ff"), c2:C("#a9bce8"), token:"diamond",
+    means:"From the Greek 'adamas', unbreakable. Everlasting love."},
+  aquamarine:{name:"Aquamarine", month:"March", who:"Chiraag, 6 March", c:C("#9fe6f2"), c2:C("#2f93b8"), token:"aqua",
+    means:"Named for sea water. Carried by sailors for a safe return home."}
+};
+
+</script>
+<script>
+// ---------- letter-art 3D renderer (web port of the pygame idea) ----------
+const TAU = Math.PI*2, GOLD = Math.PI*(3-Math.sqrt(5));
+const sm = (lo,hi,x)=>{ x=Math.min(1,Math.max(0,(x-lo)/(hi-lo))); return x*x*(3-2*x); };
+const mixc = (a,b,t)=>[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+function nrm3(v){ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }
+function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function frameOf(ax){ const u=nrm3(ax||[0,1,0]); const ref=Math.abs(u[1])>.9?[0,0,1]:[0,1,0];
+  const s=nrm3(cross(ref,u)); const o=cross(s,u); return [s,u,o]; }
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+
+// materials
+const M_PETAL=1, M_CENTER=2, M_LEAF=3, M_STEM=4, M_WING=5, M_GEM=6;
+const SHINE  =[0,.13,.20,.10,.06,.38,.9,.10,.30];
+const AMBIENT=[0,.50,.52,.38,.40,.66,.55,.60,.62];
+const M_PAPER=7, M_RIBBON=8;
+
+class Cloud{
+  constructor(){ this.p=[]; this.n=[]; this.c=[]; this.m=[]; }
+  add(p,n,c,m){ this.p.push(p[0],p[1],p[2]); this.n.push(n[0],n[1],n[2]); this.c.push(c[0],c[1],c[2]); this.m.push(m); }
+  get size(){ return this.m.length; }
+}
+
+// ---- petals ----
+function buildLayers(cloud, layers, bloom, sp, seed){
+  const R = rng(seed);
+  layers.forEach((Lr, li)=>{
+    const n=Lr.n||1, Lp=Lr.L, W=Lr.W, k=Lr.k||1, tip=Lr.tip||1, cup=Lr.cup||0, wave=Lr.wave||0;
+    const a=Lr.a, b=Lr.b, ca=Lr.ca!=null?Lr.ca:Math.min(a,14), cb=Lr.cb!=null?Lr.cb:-6;
+    const ns=Math.max(7,Math.ceil(Lp/sp)), nv=Math.max(5,Math.ceil(2*W/sp)|1);
+    const F=frameOf(Lr.axis), at=Lr.at||[0,0,0];
+    const th=new Float32Array(ns), rr=new Float32Array(ns), hh=new Float32Array(ns);
+    const ds=Lp/(ns-1); let r=Lr.r0||0.04, h=0;
+    for(let i=0;i<ns;i++){ const s=i/(ns-1);
+      const op=a+(b-a)*Math.pow(s,1.4), cl=ca+(cb-ca)*s; const t=(cl+(op-cl)*bloom)*Math.PI/180;
+      th[i]=t; if(i>0){ r+=Math.sin(t)*ds; h+=Math.cos(t)*ds; } rr[i]=r; hh[i]=h; }
+    const spots = Lr.spots ? Array.from({length: 26}, ()=>[.14+.5*R(), (R()*2-1)*.7, .012+.012*R()]) : null;
+    for(let p=0;p<n;p++){
+      const phi=((Lr.off||0)+360*p/n+(R()*2-1)*4)*Math.PI/180, cphi=Math.cos(phi), sphi=Math.sin(phi);
+      const ph=R()*TAU;
+      const G=new Float32Array(ns*nv*3), keep=new Uint8Array(ns*nv), col=new Array(ns*nv);
+      for(let i=0;i<ns;i++){ const s=i/(ns-1);
+        const u=Math.pow(s,k)*tip; const w=W*Math.pow(Math.max(0,Math.sin(Math.PI*(.05+.95*u))),.75);
+        for(let j=0;j<nv;j++){ const v=j/(nv-1)*2-1, av=Math.abs(v);
+          let across=v*w*(.55+.45*bloom) + (Lr.twist||0)*W*s;
+          let lift=cup*v*v*w + wave*Math.sin(17*s+ph+1.2*Math.sign(v))*Math.pow(av,2.5);
+          const radial=rr[i]-lift*Math.cos(th[i]), height=hh[i]+lift*Math.sin(th[i]);
+          const lx=radial*cphi-across*sphi, lz=radial*sphi+across*cphi;
+          const q=(i*nv+j)*3;
+          G[q]=at[0]+lx*F[0][0]+height*F[1][0]+lz*F[2][0];
+          G[q+1]=at[1]+lx*F[0][1]+height*F[1][1]+lz*F[2][1];
+          G[q+2]=at[2]+lx*F[0][2]+height*F[1][2]+lz*F[2][2];
+          keep[i*nv+j] = !(Lr.notch && s>.9 && av<.22);
+          // colour
+          let c = s<.5 ? mixc(Lr.c0,Lr.c1,sm(0,1,s/.5)) : mixc(Lr.c1,Lr.c2,sm(0,1,(s-.5)/.5));
+          if(Lr.edge) c=mixc(c,Lr.edge,sm(.45,.95,av)*sm(.2,.5,s));
+          if(Lr.star) c=mixc(c,[255,255,255],(1-sm(.15,.45,s))*.9 + Math.exp(-((v/.08)**2))*(1-sm(.3,.8,s))*.5);
+          if(Lr.stripe) c=mixc(c,Lr.stripe,Math.exp(-((v/.14)**2))*sm(.05,.15,s)*(1-sm(.35,.55,s)));
+          let f=(.94+.06*Math.cos(v*28))*(.62+.38*sm(0,.2,s));
+          if(Lr.check) f*= .84+.16*((Math.floor(s*15)+Math.floor((v+1)*5))%2);
+          if(Lr.inner!=null) f*= 1-.28*Lr.inner;
+          if(spots){ for(const sp2 of spots){ const d=Math.hypot((s-sp2[0])*Lp, (v-sp2[1])*W); if(d<sp2[2]*1.4){ c=mixc(c,Lr.spots,.9); break; } } }
+          col[i*nv+j]=[c[0]*f,c[1]*f,c[2]*f];
+        } }
+      for(let i=0;i<ns;i++) for(let j=0;j<nv;j++){ const id=i*nv+j; if(!keep[id]) continue;
+        const i0=Math.max(0,i-1),i1=Math.min(ns-1,i+1),j0=Math.max(0,j-1),j1=Math.min(nv-1,j+1);
+        const A=(i1*nv+j)*3,B=(i0*nv+j)*3,Cc=(i*nv+j1)*3,D=(i*nv+j0)*3;
+        const dS=[G[A]-G[B],G[A+1]-G[B+1],G[A+2]-G[B+2]], dV=[G[Cc]-G[D],G[Cc+1]-G[D+1],G[Cc+2]-G[D+2]];
+        const q=id*3; cloud.add([G[q],G[q+1],G[q+2]], nrm3(cross(dS,dV)), col[id], M_PETAL); }
+    }
+  });
+}
+
+function placeLocal(at,F,l){ return [at[0]+l[0]*F[0][0]+l[1]*F[1][0]+l[2]*F[2][0], at[1]+l[0]*F[0][1]+l[1]*F[1][1]+l[2]*F[2][1], at[2]+l[0]*F[0][2]+l[1]*F[1][2]+l[2]*F[2][2]]; }
+function rotLocal(F,l){ return [l[0]*F[0][0]+l[1]*F[1][0]+l[2]*F[2][0], l[0]*F[0][1]+l[1]*F[1][1]+l[2]*F[2][1], l[0]*F[0][2]+l[1]*F[1][2]+l[2]*F[2][2]]; }
+function blob(cloud, center, rx, ry, rz, c, m, sp){
+  const N=Math.max(18, Math.ceil(4*Math.PI*Math.max(rx,ry,rz)**2/(sp*sp)*1.4));
+  for(let i=0;i<N;i++){ const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), t=i*GOLD; const d=[r*Math.cos(t),y,r*Math.sin(t)];
+    cloud.add([center[0]+d[0]*rx,center[1]+d[1]*ry,center[2]+d[2]*rz], d, c, m); }
+}
+function buildCenters(cloud, centers, bloom, sp){
+  (centers||[]).forEach(cn=>{
+    const at=cn.at||[0,0,0], F=frameOf(cn.axis);
+    if(cn.type==="disk"){
+      const N=Math.max(30,Math.ceil(Math.PI*cn.R*cn.R/(sp*sp)*1.6));
+      for(let i=0;i<N;i++){ const rr=cn.R*Math.sqrt((i+.5)/N), t=i*GOLD; const q=rr/cn.R;
+        const l=[rr*Math.cos(t), cn.H*(1-q*q)+.02, rr*Math.sin(t)];
+        const nl=nrm3([l[0]*2*cn.H/(cn.R*cn.R), 1, l[2]*2*cn.H/(cn.R*cn.R)]);
+        let c=mixc(cn.c,cn.c2,sm(.2,1,q)); const f=(i%3===0)?.78:1;
+        cloud.add(placeLocal(at,F,l), rotLocal(F,nl), [c[0]*f,c[1]*f,c[2]*f], M_CENTER); }
+    } else if(cn.type==="bud"){
+      blob(cloud, placeLocal(at,F,[0,cn.y||0,0]), cn.r, cn.r*1.2, cn.r, cn.c, M_CENTER, sp*.7);
+    } else if(cn.type==="stamens"){
+      const g=.35+.65*bloom;
+      for(let k=0;k<cn.n;k++){ const ang=TAU*(k+.5)/cn.n; const out=[Math.cos(ang),0,Math.sin(ang)];
+        const steps=Math.max(6,Math.ceil(cn.reach*g/(sp*.8)));
+        for(let i=0;i<=steps;i++){ const t=i/steps; const l=[out[0]*cn.spread*t*t*g, cn.reach*t*g, out[2]*cn.spread*t*t*g];
+          cloud.add(placeLocal(at,F,l), rotLocal(F,nrm3([out[0],.3,out[2]])), cn.c, M_CENTER); }
+        const tipL=[out[0]*cn.spread*g, cn.reach*g, out[2]*cn.spread*g], s=cn.thin?.025:.045;
+        blob(cloud, placeLocal(at,F,tipL), s*1.4, s*.8, s, cn.tip, M_CENTER, sp*.6); }
+      if(!cn.thin){ const steps=Math.ceil(cn.reach*1.2*g/(sp*.8)); for(let i=0;i<=steps;i++){ const t=i/steps;
+          cloud.add(placeLocal(at,F,[0,cn.reach*1.2*t*g,0]), rotLocal(F,[1,0,0]), mixc(cn.c,[150,170,110],.4), M_CENTER); }
+        blob(cloud, placeLocal(at,F,[0,cn.reach*1.2*g,0]), .06,.04,.06, [150,70,110], M_CENTER, sp*.6); }
+    } else if(cn.type==="column"){
+      const steps=Math.ceil(cn.len/(sp*.7));
+      for(let i=0;i<=steps;i++){ const t=i/steps; const l=[.12*t*t, cn.len*t*(.35+.65*bloom), .05*t*t];
+        for(let a=0;a<6;a++){ const an=a/6*TAU; const nn=[Math.cos(an),0,Math.sin(an)];
+          cloud.add(placeLocal(at,F,[l[0]+nn[0]*.025,l[1],l[2]+nn[2]*.025]), nn, t>.7?cn.tip:cn.c, M_CENTER); } }
+      const top=[.12, cn.len*(.35+.65*bloom), .05];
+      for(let a=0;a<5;a++){ const an=a/5*TAU; blob(cloud, placeLocal(at,F,[top[0]+Math.cos(an)*.06, top[1]+.04, top[2]+Math.sin(an)*.06]), .028,.028,.028, [200,20,50], M_CENTER, sp*.6); }
+    } else if(cn.type==="spike"){
+      const lean=cn.lean||0; const steps=Math.ceil(cn.h/.085);
+      for(let i=0;i<steps;i++){ const t=i/steps, y=t*cn.h, rad=.085*(1-.55*t);
+        for(let w=0;w<5;w++){ const an=w/5*TAU+i*.6;
+          blob(cloud, [at[0]+lean*y+Math.cos(an)*rad, at[1]+y, at[2]+Math.sin(an)*rad], .045*(1-.4*t), .055*(1-.4*t), .045*(1-.4*t), mixc(cn.c,cn.c2,t*.6+(w%2)*.2), M_PETAL, sp*.8); } }
+      const st=Math.ceil((at[1]+4.2)/sp);
+      for(let i=0;i<=st;i++){ const y=at[1]-(at[1]+4.2)*i/st; cloud.add([at[0]-lean*0.2*i/st, y, at[2]], [1,0,0], [62,110,76], M_STEM); }
+    }
+  });
+}
+
+function buildStem(cloud, sp, seed){
+  const R=rng(seed+7);
+  const P=[[0,-.08,0],[.06,-1.4,.04],[-.1,-2.8,0],[.12,-4.4,.05]];
+  const n=Math.ceil(4.4/(sp*.9)), path=[];
+  for(let i=0;i<=n;i++){ const t=i/n, u=1-t;
+    path.push([0,1,2].map(k=>u*u*u*P[0][k]+3*t*u*u*P[1][k]+3*t*t*u*P[2][k]+t*t*t*P[3][k])); }
+  const rad=.055, m=Math.max(6,Math.ceil(TAU*rad/sp));
+  path.forEach((c,i)=>{ for(let a=0;a<m;a++){ const an=a/m*TAU; const d=[Math.cos(an),0,Math.sin(an)];
+      cloud.add([c[0]+d[0]*rad,c[1],c[2]+d[2]*rad], d, mixc([40,84,52],[96,150,88],.5+.5*Math.cos(an)), M_STEM); } });
+  [[ .30*n|0, 1, .35],[ .55*n|0, -1, -.3]].forEach(([idx,sign,tw])=>{
+    const base=path[idx], dir=nrm3([sign,.55,tw]), side=nrm3(cross(dir,[0,1,0])), up=cross(side,dir);
+    const len=1.25+.25*R(), wid=.22;
+    const ns=Math.ceil(len/sp), nv=Math.max(5,Math.ceil(2*wid/sp));
+    for(let i=0;i<=ns;i++){ const s=i/ns, w=wid*Math.pow(Math.sin(Math.PI*Math.pow(s,.8)),.8);
+      for(let j=0;j<nv;j++){ const v=j/(nv-1)*2-1;
+        const p=[0,1,2].map(k=>base[k]+dir[k]*len*s+side[k]*w*v+up[k]*(.25*s - .45*s*s + .06*Math.abs(v)));
+        const tone=Math.min(1,Math.max(0,.35+.45*s-.4*Math.exp(-((v/.18)**2))));
+        cloud.add(p, up, mixc([18,50,28],[110,168,82],tone), M_LEAF); } } });
+}
+
+function buildFlower(spec, bloom, sp, seed){
+  const cl=new Cloud(); const g=spec.build();
+  buildLayers(cl, g.layers||[], bloom, sp, seed);
+  buildCenters(cl, g.centers, bloom, sp);
+  return cl;
+}
+
+// ---- butterfly (blue morpho) ----
+function interp(x, xs, ys){ if(x<=xs[0]) return ys[0]; for(let i=1;i<xs.length;i++){ if(x<=xs[i]){ const t=(x-xs[i-1])/(xs[i]-xs[i-1]); return ys[i-1]+(ys[i]-ys[i-1])*t; } } return ys[ys.length-1]; }
+const WINGS={blue:[[120,222,255],[26,120,246],[22,34,84]],pink:[[255,206,228],[236,84,156],[84,18,58]],gold:[[255,226,150],[240,150,28],[62,32,8]]};
+function makeButterfly(sp, pal){ const P=WINGS[pal||'blue'];
+  const half=.38, wing=[], col=[];
+  const step=sp*.8/half;
+  for(let x=step/2;x<1.1;x+=step) for(let z=-1.1;z<1.1;z+=step){
+    const r=Math.hypot(x,z), a=Math.atan2(z,x)*180/Math.PI;
+    const fore=interp(a,[-12,2,22,42,58,72],[.40,.74,.96,1.08,.80,0]), hind=interp(a,[-84,-70,-48,-28,-8,6],[0,.55,.80,.80,.66,0]);
+    const lim=Math.max(fore,hind); if(r>=lim) continue; const q=r/lim;
+    let c=mixc(P[0],P[1],sm(.1,.62,q)); c=mixc(c,P[2],sm(.8,.88,q));
+    if(Math.sin(a*.42)>.75) c=mixc(c,[230,240,255],sm(.9,.93,q));
+    wing.push([x*half,z*half]); col.push(c); }
+  return {wing, col};
+}
+function butterflyPath(sec, loop, b){
+  const ph=TAU*sec/loop, k=b?b.k:1, y0=b?b.y:0;
+  return [k*1.45*Math.sin(ph), y0+k*(1.25+.22*Math.sin(2*ph+.6)+.08*Math.sin(5*ph)), k*1.3*Math.cos(ph)];
+}
+function poseButterfly(B, sec, loop, out, bf){
+  const ph=TAU*sec/loop, beat=Math.sin(24*ph), flap=(24+40*beat)*Math.PI/180, c=Math.cos(flap), s=Math.sin(flap);
+  const p0=butterflyPath(sec-.05,loop,bf), p1=butterflyPath(sec+.05,loop,bf), where=butterflyPath(sec,loop,bf);
+  const ahead=nrm3([p1[0]-p0[0],(p1[1]-p0[1])*.6,p1[2]-p0[2]]), side=nrm3(cross([-.15,1,.75],ahead)), up=cross(ahead,side);
+  const put=(l,nl,col)=>{ out.add([where[0]+l[0]*side[0]+l[1]*up[0]+l[2]*ahead[0], where[1]-.05*beat+l[0]*side[1]+l[1]*up[1]+l[2]*ahead[1], where[2]+l[0]*side[2]+l[1]*up[2]+l[2]*ahead[2]],
+    [nl[0]*side[0]+nl[1]*up[0]+nl[2]*ahead[0], nl[0]*side[1]+nl[1]*up[1]+nl[2]*ahead[1], nl[0]*side[2]+nl[1]*up[2]+nl[2]*ahead[2]], col, M_WING); };
+  for(let i=0;i<B.wing.length;i++){ const [x,z]=B.wing[i];
+    put([x*c,x*s,z],[-s,c,0],B.col[i]); put([-x*c,x*s,z],[s,c,0],B.col[i]); }
+  for(let t=-.26;t<.24;t+=.02) put([0,.01,t],[0,1,0],[92,70,62]);
+}
+
+// ---- birthstones ----
+function makeGem(kind, sp){
+  const g=GEMS[kind], pts=[];
+  const R=.44, tableR=.26, crownH=.17, pavH=.46, facets=kind==="diamond"?8:8;
+  const add=(p,n,c)=>pts.push([p,n,c]);
+  const dens=sp*.55;
+  for(let rr=0;rr<=tableR;rr+=dens) { const m=Math.max(1,Math.ceil(TAU*rr/dens)); for(let a=0;a<m;a++){ const an=a/m*TAU; add([rr*Math.cos(an),crownH,rr*Math.sin(an)],[0,1,0],g.c); } }
+  const slopeC=Math.atan2(R-tableR,crownH), slopeP=Math.atan2(R,pavH);
+  for(let t=0;t<=1.0001;t+=dens/.22){ const r=tableR+(R-tableR)*t, y=crownH*(1-t), m=Math.ceil(TAU*r/dens);
+    for(let a=0;a<m;a++){ const an=a/m*TAU, fc=(Math.floor(an/TAU*facets)+.5)/facets*TAU;
+      add([r*Math.cos(an),y,r*Math.sin(an)], [Math.cos(fc)*Math.cos(slopeC),Math.sin(slopeC),Math.sin(fc)*Math.cos(slopeC)], mixc(g.c,g.c2,.25)); } }
+  for(let t=0;t<=1.0001;t+=dens/.4){ const r=R*(1-t), y=-pavH*t, m=Math.max(1,Math.ceil(TAU*r/dens));
+    for(let a=0;a<m;a++){ const an=a/m*TAU, fc=(Math.floor(an/TAU*facets*2)+.5)/(facets*2)*TAU;
+      add([r*Math.cos(an),y,r*Math.sin(an)], [Math.cos(fc)*Math.cos(slopeP),-Math.sin(slopeP),Math.sin(fc)*Math.cos(slopeP)], mixc(g.c,g.c2,.6+.4*t)); } }
+  return pts;
+}
+function poseGem(G, where, spin, out){
+  const c=Math.cos(spin), s=Math.sin(spin), tl=.35, ct=Math.cos(tl), st=Math.sin(tl);
+  for(const [p,n,col] of G){
+    const rx=p[0]*c+p[2]*s, rz=-p[0]*s+p[2]*c, ry=p[1]*ct-rz*st, rz2=p[1]*st+rz*ct;
+    const nx=n[0]*c+n[2]*s, nz=-n[0]*s+n[2]*c, ny=n[1]*ct-nz*st, nz2=n[1]*st+nz*ct;
+    out.add([where[0]+rx, where[1]+ry, where[2]+rz2],[nx,ny,nz2],col,M_GEM); }
+}
+
+// ---- the collected bouquet ----
+function bouquetDims(N){
+  const R=.55+.36*Math.sqrt(N), maxP=Math.min(78,22+9*Math.sqrt(N))*Math.PI/180;
+  const topY=R*Math.cos(maxP)-.15, rTop=R*Math.sin(maxP)+.5, H=1.9+1.05*R;
+  return {R,maxP,topY,rTop,H,top:R+.85,bottom:topY-H,half:Math.max(rTop,R*Math.sin(maxP)+.85)};
+}
+function buildBouquet(keys, sp, gold){ const RB=gold?[[150,96,16],[255,222,120]]:[[176,120,124],[255,236,226]];
+  const N=Math.max(1,keys.length), d=bouquetDims(N), heads=new Cloud(), paper=new Cloud();
+  const s=.64, cosMax=Math.cos(d.maxP);
+  // dark leafy filler so there are no holes between flower heads
+  const nf=Math.ceil(TAU*d.R*d.R*(1-cosMax+.15)/(sp*sp*2.6));
+  for(let i=0;i<nf;i++){ const y=1-(i+.5)/nf*(1-cosMax+.15), rr=Math.sqrt(Math.max(0,1-y*y)), t=i*GOLD;
+    const dd=[rr*Math.sin(t),y,rr*Math.cos(t)]; const tone=.3+.2*Math.sin(9*t+14*y);
+    heads.add([dd[0]*d.R*.93,dd[1]*d.R*.93,dd[2]*d.R*.93], dd, mixc([16,46,26],[104,158,74],tone).map(v=>v*.6), M_LEAF); }
+  keys.forEach((k,i)=>{
+    const ci=N===1?0:1-(i+.5)/N*(1-cosMax), sn=Math.sqrt(Math.max(0,1-ci*ci)), az=i*GOLD+.3;
+    const dir=[sn*Math.sin(az),ci,sn*Math.cos(az)], F=frameOf(dir), at=[dir[0]*d.R,dir[1]*d.R,dir[2]*d.R];
+    const cl=buildFlower(FLORA[k], 1, sp/s*1.1, 101+i*13), mat=10+FLORA_KEYS.indexOf(k);
+    const target=Math.max(60, 2.3/(sp*sp)), stride=Math.max(1, cl.size/target);
+    for(let jj=0;jj<cl.size;jj+=stride){ const j=jj|0; if(cl.m[j]===M_STEM) continue;
+      const l=[cl.p[j*3]*s, cl.p[j*3+1]*s, cl.p[j*3+2]*s], n=[cl.n[j*3],cl.n[j*3+1],cl.n[j*3+2]];
+      heads.add(placeLocal(at,F,l), rotLocal(F,n), [cl.c[j*3],cl.c[j*3+1],cl.c[j*3+2]], cl.m[j]===M_PETAL?mat:cl.m[j]); } });
+  // wrapping paper: two folded layers, blue for Moni
+  for(let layer=0;layer<2;layer++){
+    const corners=5+layer, ns=Math.ceil(d.H/(sp*1.7)), na=Math.ceil(TAU*d.rTop/(sp*1.7));
+    for(let i=0;i<=ns;i++){ const q=i/ns;
+      for(let j=0;j<na;j++){ const a=j/na*TAU, fold=Math.sin(a*corners*3+1.4*layer)+.5*Math.sin(a*corners*5+2);
+        const wedge=Math.abs(((a/TAU*corners+.2+.55*layer)%1)*2-1);
+        const lift=(.12+.25*wedge)*(1-q)*(layer?.85:1);
+        let r=(d.rTop+.08*layer)*(1-Math.pow(q,.8))+.2*Math.pow(q,.8); r*=1+.05*fold*(1-q);
+        const y=d.topY+lift-q*d.H-.08*layer;
+        const p=[r*Math.sin(a),y,r*Math.cos(a)], nn=nrm3([Math.sin(a),.35,Math.cos(a)]);
+        const tone=Math.min(1,Math.max(0,.6+.12*fold+.25*(1-q)-(layer?.12:0)));
+        let c=mixc([34,48,128],[160,186,255],tone); if(q<.04) c=mixc(c,[236,242,255],.7);
+        paper.add(p,nn,c,M_PAPER); } } }
+  // ribbon band and bow
+  const ry=d.topY-d.H*.64, rr=(d.rTop*(1-Math.pow(.64,.8))+.2*Math.pow(.64,.8))+.04;
+  const nb=Math.ceil(TAU*rr/(sp*.8));
+  for(let j=0;j<nb;j++){ const a=j/nb*TAU; for(let h=-1;h<=1;h+=.5){ paper.add([rr*Math.sin(a),ry+.09*h,rr*Math.cos(a)],[Math.sin(a),0,Math.cos(a)],mixc(RB[0],RB[1],.75+.25*Math.cos(h*2)),M_RIBBON); } }
+  const fr=[0,ry,rr+.05];
+  [-1,1].forEach(sg=>{ for(let t=0;t<=1;t+=sp/1.6){ const a=t*TAU*.95;
+      const lp=[sg*(.35-.35*Math.cos(a))*1.2, .32*Math.sin(a)+.02, .08];
+      for(let w=-1;w<=1;w+=.5) paper.add([fr[0]+lp[0],fr[1]+lp[1]+w*.06,fr[2]+lp[2]+.02*w],[0,0,1],mixc(RB[0],RB[1],.6+.4*Math.abs(w)),M_RIBBON); }
+    for(let t=0;t<=1;t+=sp/1.0){ for(let w=-1;w<=1;w+=.5) paper.add([fr[0]+sg*(.12*t+.22*t*t)+w*.05, fr[1]-.65*t, fr[2]+.06],[0,0,1],mixc(RB[0],RB[1],.65),M_RIBBON); } });
+  blob(paper,[fr[0],fr[1],fr[2]+.08],.08,.08,.06,RB[1],M_RIBBON,sp*.6);
+  return {paper, heads, R:d.R, bow:fr};
+}
+
+// ---------- the renderer ----------
+class LetterGarden{
+  constructor(canvas, hud, opt){
+    this.cv=canvas; this.ctx=canvas.getContext("2d"); this.hud=hud;
+    this.opt=Object.assign({mode:"flower",fps:30,tilt:46,minFont:7,maxFont:13,fontDiv:52},opt||{});
+    this.font=8; this.loop=16; this.t0=performance.now(); this.running=false; this.slow=0; this.frames=0;
+    this.extras={butterflies:1};
+    this.KEY=nrm3([-.5,.68,.54]); this.RIM=nrm3([.8,.35,.1]); this.HALF=nrm3([-.5,.68,1.54]);
+  }
+  resize(){
+    const r=this.fixed?{width:this.fixed[0],height:this.fixed[1]}:this.cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+    this.w=Math.max(200,r.width); this.h=Math.max(200,r.height); this.dpr=dpr;
+    this.cv.width=Math.round(this.w*dpr); this.cv.height=Math.round(this.h*dpr);
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    const o=this.opt; this.font=Math.max(o.minFont,Math.min(o.maxFont,this.w/o.fontDiv))+this.slow;
+    this.setGrid();
+  }
+  setGrid(){
+    const ctx=this.ctx; ctx.font=`700 ${this.font}px ui-monospace,Menlo,Consolas,"Roboto Mono","Courier New",monospace`;
+    this.cw=Math.max(3,ctx.measureText("0").width); this.ch=Math.round(this.font*.95);
+    this.cols=Math.ceil(this.w/this.cw); this.rows=Math.ceil(this.h/this.ch);
+    const N=this.cols*this.rows; this.near=new Float32Array(N); this.who=new Int32Array(N);
+    this.cr=new Float32Array(N); this.cg=new Float32Array(N); this.cb=new Float32Array(N); this.mat=new Uint8Array(N); this.fresh=new Float32Array(N);
+    this.D=17;
+    if(this.opt.mode==="bouquet"){ this.frameBouquet(); return; }
+    const free = this.panelTop ? Math.max(.42, this.panelTop()) : .6;   // share of height above the note
+    const head = Math.min(.78*this.w, .62*free*this.h);                 // on-screen size of the flower head
+    this.f = this.D*head/2.6; this.oy = this.h*free*.47; this.panY = .25;
+    this.sp=.62*this.cw*this.D/this.f;
+    if(this.spec) this.prepare(this.spec,this.day,this.gem,true);
+  }
+  prepare(spec, day, gem, keepTime){
+    this.spec=spec; this.day=day; this.gem=gem; this.seed=day*7919+3;
+    this.stem=new Cloud(); buildStem(this.stem, this.sp*1.05, this.seed);
+    if(spec.token==="lavender"){ this.stem=new Cloud(); }
+    this.Bs=['blue','pink','gold'].slice(0,this.extras.butterflies).map(p=>makeButterfly(this.sp,p));
+    this.gems = gem ? (gem==="both"?["diamond","aquamarine"]:[gem]).map(k=>({k, pts:makeGem(k,this.sp)})) : [];
+    this.tok=spec.token;
+    this.TOK=[null,
+      [";~", this.tok+"()", "bloom{}"+this.tok+"()"],
+      ["i;","ij","01"],
+      [";,","leaf;","leaf()"],
+      ["|;","stem|","stem()"],
+      ["\\/","fly()","morpho{}"],
+      ["*.","gem{}", gem? (gem==="both"?"forever{}":GEMS[gem].token+"{}") :"gem{}"]];
+    this.lastBloom=-1;
+    if(!keepTime) this.t0=performance.now();
+  }
+  frameBouquet(){
+    const N=Math.max(1,(this.bqKeys||[]).length), d=bouquetDims(N), tl=this.opt.tilt*Math.PI/180;
+    const worldH=(d.top-d.bottom)*Math.cos(tl)+d.half*Math.sin(tl)*1.2+.5, worldW=2*d.half+.4;
+    this.f=this.D*Math.min(this.w/worldW, this.h/worldH)*.94;
+    this.oy=this.h/2; this.panY=((d.top+d.bottom)/2)*Math.cos(tl);
+    this.sp=.62*this.cw*this.D/this.f;
+    if(this.bqKeys) this.buildBq();
+  }
+  setBouquet(keys){ this.bqKeys=keys; if(this.w){ this.frameBouquet(); } }
+  buildBq(){
+    const r=buildBouquet(this.bqKeys, this.sp, this.extras.goldRibbon); this.stem=r.paper; this.flower=r.heads; this.bloom=1;
+    this.Bs=['blue','pink','gold'].slice(0,this.extras.butterflies).map(p=>makeButterfly(this.sp*.8,p)); this.bfly={k:Math.max(.6,r.R*.55), y:r.R*.55};
+    this.bqBow=r.bow; this.gems = this.extras.bqGems ? ["diamond","aquamarine"].map(k=>({k, pts:makeGem(k,this.sp*1.3)})) : [];
+    this.TOK=[null,[";~","bloom()","bloom{}"],["i;","ij","01"],[";,","leaf;","leaf()"],["|;","stem|","stem()"],["\\/","fly()","morpho{}"],["*.","gem{}","gem{}"],[":;","wrap=","paper[]="],["=-","bow()","ribbon[]"]];
+    FLORA_KEYS.forEach((k,i)=>{ const t=FLORA[k].token; this.TOK[10+i]=[";~", t+"()", "bloom{}"+t+"()"]; });
+  }
+  start(){ if(this.running) return; this.running=true; const tick=(now)=>{ if(!this.running) return; this.raf=requestAnimationFrame(tick);
+      if(this.last && now-this.last<1000/this.opt.fps-4) return; this.last=now; const t0=performance.now(); this.draw(now); this.adapt(performance.now()-t0); }; this.raf=requestAnimationFrame(tick); }
+  stop(){ this.running=false; cancelAnimationFrame(this.raf); }
+  adapt(ms){ this.frames++; this.acc=(this.acc||0)+ms; if(this.frames%40===0){ const avg=this.acc/40; this.acc=0;
+      if(avg>30 && this.slow<5){ this.slow+=1; this.resize(); } } }
+  replay(){ this.t0=performance.now(); this.lastBloom=-1; }
+  draw(now){
+    const t=(now-this.t0)/1000, intro=3.2;
+    const BQ=this.opt.mode==="bouquet";
+    const growth=BQ?1:Math.min(1,t/2.2);
+    const bloomRaw=sm(0,1,(t-1.0)/2.2);
+    const bloom=bloomRaw*(1-.04*(.5+.5*Math.sin(t*.8)));
+    if(!BQ && Math.abs(bloom-this.lastBloom)>.004){ this.flower=buildFlower(this.spec, bloom, this.sp, this.seed); this.lastBloom=bloom; this.bloom=bloom; }
+    const dyn=new Cloud();
+    (this.Bs||[]).forEach((B,i)=>{ const base=this.bfly||{k:1,y:0}; poseButterfly(B, t*(1+.09*i)+(this.day||0)+i*4.1, this.loop*(1.1-.15*i), dyn, {k:base.k*(1-.14*i), y:base.y-.25*i}); });
+    if(BQ && this.bqBow) this.gems.forEach((g,i)=>{ const b=this.bqBow; poseGem(g.pts,[b[0]+(i?.42:-.42), b[1]-.95+Math.sin(t*1.6+i)*.05, b[2]+.25], t*.8+i*2, dyn); });
+    else this.gems.forEach((g,i)=>{ const side=this.gems.length===2?(i?1:-1):1; const bob=Math.sin(t*1.3+i)*.08;
+      poseGem(g.pts, [side*1.35, -.25+bob, .45], t*.9+i*1.7, dyn); });
+    const yaw=(BQ?t*.6:t)*TAU/this.loop + .5 + .5*Math.sin(t*TAU/this.loop);
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), tilt=this.opt.tilt*Math.PI/180, cx=Math.cos(tilt), sx=Math.sin(tilt);
+    const {near,who,cols,rows,cw,ch,f,D}=this, N=cols*rows; near.fill(Infinity); who.fill(-1);
+    const ox=this.w/2, oy=this.oy, panY=this.panY;
+    const sets=[this.stem,this.flower,dyn], offs=[0, this.stem.size, this.stem.size+this.flower.size];
+    const arrive=(y)=>Math.min(1,Math.max(0,(y+4.4)/5.8));
+    let pending=[];
+    for(let si=0;si<3;si++){ const S=sets[si], P=S.p, n=S.size, base=offs[si];
+      for(let i=0;i<n;i++){ const x=P[i*3], y=P[i*3+1], z=P[i*3+2];
+        const x1=x*cy+z*sy, z1=-x*sy+z*cy; const y2=y*cx-z1*sx, z2=y*sx+z1*cx;
+        const depth=D-z2, sc=f/depth, px=ox+sc*x1, py=oy-sc*(y2-panY);
+        if(si<2 && growth<1){ const a=arrive(y)*.85+((i*0.618)%1)*.15; if(a>growth){ if(i%5===0 && a<growth+.25) pending.push(px,py,(a-growth)/.25,S.c[i*3],S.c[i*3+1],S.c[i*3+2]); continue; } }
+        if(si===2 && growth<.7) continue;
+        const col=(px/cw)|0, row=(py/ch)|0; if(px<0||py<0||col>=cols||row>=rows) continue;
+        const k=row*cols+col; if(depth<near[k]){ near[k]=depth; who[k]=base+i; } } }
+    // shade winners
+    const {cr,cg,cb,mat}=this; const KEY=this.KEY,RIM=this.RIM,HALF=this.HALF;
+    for(let k=0;k<N;k++){ const id=who[k]; if(id<0){ mat[k]=0; continue; }
+      let si=id>=offs[2]?2:(id>=offs[1]?1:0), i=id-offs[si], S=sets[si];
+      const nx=S.n[i*3], ny=S.n[i*3+1], nz=S.n[i*3+2];
+      const x1=nx*cy+nz*sy, z1=-nx*sy+nz*cy; let a=x1, b=ny*cx-z1*sx, c=ny*sx+z1*cx;
+      if(c<0){ a=-a;b=-b;c=-c; }
+      const m=S.m[i]; const key=a*KEY[0]+b*KEY[1]+c*KEY[2]; const diff=Math.max((key+.35)/1.35,0);
+      const rim=Math.max(a*RIM[0]+b*RIM[1]+c*RIM[2],0)*(1-c)*(1-c);
+      const mir=Math.max(a*HALF[0]+b*HALF[1]+c*HALF[2],0);
+      const mm=m>=10?1:m, amb=AMBIENT[mm], L=amb+(1.1-amb)*diff+.3*rim, spec=255*SHINE[mm]*Math.pow(mir, m===M_GEM?10:24);
+      cr[k]=(S.c[i*3]*L+spec)*1.18; cg[k]=(S.c[i*3+1]*L+spec)*1.18; cb[k]=(S.c[i*3+2]*L+spec)*1.18; mat[k]=m; }
+    // fill single-cell gaps, then darken depth edges
+    for(let r=1;r<rows-1;r++) for(let q=1;q<cols-1;q++){ const k=r*cols+q; if(mat[k]) continue;
+      const pairs=[[k-1,k+1],[k-cols,k+cols]]; for(const [u,v] of pairs){ if(mat[u]&&mat[v]&&Math.abs(near[u]-near[v])<.2){
+        cr[k]=(cr[u]+cr[v])/2; cg[k]=(cg[u]+cg[v])/2; cb[k]=(cb[u]+cb[v])/2; mat[k]=mat[u]; near[k]=Math.max(near[u],near[v]); break; } } }
+    const ctx=this.ctx, LT=this.opt.light; ctx.clearRect(0,0,this.w,this.h);
+    if(this.extras.stars){ if(!this.starList||this.starList.w!==this.w){ const R2=rng(99); this.starList=Array.from({length:Math.round(this.w*this.h/5200)},()=>[R2()*this.w,R2()*this.h,R2()*TAU,.4+R2()*1.4]); this.starList.w=this.w; }
+      for(const s of this.starList){ const a=.25+.35*(.5+.5*Math.sin(t*s[3]+s[2])); ctx.fillStyle=LT?`rgba(226,80,139,${(a*.8).toFixed(2)})`:`rgba(225,232,255,${a.toFixed(2)})`; ctx.fillRect(s[0],s[1],1.4,1.4); } }
+    const EX=this.extras, W=this.w, H=this.h, dt=Math.min(.1,Math.max(0,t-(this.lastT||t))); this.lastT=t;
+    if(EX.aurora){ ctx.save(); [[120,255,200],[190,140,255],[255,150,210]].forEach((c,k)=>{ const y0=H*.06+k*H*.035;
+        ctx.beginPath(); ctx.moveTo(0,y0); for(let x=0;x<=W;x+=W/24) ctx.lineTo(x, y0+Math.sin(x*.012+t*.35+k*1.7)*H*.025+Math.sin(x*.031-t*.2)*H*.01);
+        ctx.lineTo(W,y0+H*.14); ctx.lineTo(0,y0+H*.14); ctx.closePath();
+        const g=ctx.createLinearGradient(0,y0-H*.03,0,y0+H*.14); g.addColorStop(0,`rgba(${c},0)`); g.addColorStop(.3,`rgba(${c},${(.10+.04*Math.sin(t*.5+k)).toFixed(3)})`); g.addColorStop(1,`rgba(${c},0)`);
+        ctx.fillStyle=g; ctx.fill(); }); ctx.restore(); }
+    if(EX.nameStars){ const s=Math.min(W,H)*.03, bx=W*.08, by=Math.max(H*.17,124);
+      const L=[[[0,2],[0,0],[1,1],[2,0],[2,2]],[[3.3,.2],[4.4,0],[5,1],[4.4,2],[3.3,1.8],[3,1],[3.3,.2]],[[6,2],[6,0],[7.4,2],[7.4,0]],[[8.6,0],[8.6,2]]];
+      ctx.strokeStyle="rgba(215,205,255,.22)"; ctx.lineWidth=.8;
+      L.forEach((pts,li)=>{ ctx.beginPath(); pts.forEach((p,i)=>{ const X=bx+p[0]*s, Y=by+p[1]*s; i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.stroke();
+        pts.forEach((p,i)=>{ const a=.55+.45*Math.sin(t*1.7+li*2+i); ctx.fillStyle=`rgba(240,236,255,${a.toFixed(2)})`; ctx.beginPath(); ctx.arc(bx+p[0]*s,by+p[1]*s,1.6,0,TAU); ctx.fill(); }); }); }
+    if(EX.moon){ if(!this.moonImg||this.moonImg.r!==Math.round(Math.min(W,H)*.05)){ const r=Math.round(Math.min(W,H)*.05), c=document.createElement("canvas"); c.width=c.height=r*4; const x=c.getContext("2d");
+          x.fillStyle="#fff1cf"; x.shadowColor="rgba(255,236,190,.8)"; x.shadowBlur=r; x.beginPath(); x.arc(r*2,r*2,r,0,TAU); x.fill();
+          x.shadowBlur=0; x.globalCompositeOperation="destination-out"; x.beginPath(); x.arc(r*2+r*.45,r*2-r*.25,r*.92,0,TAU); x.fill(); c.r=r; this.moonImg=c; }
+      const mi=this.moonImg; ctx.globalAlpha=.92; ctx.drawImage(mi, W*.86-mi.width/2, H*.13-mi.height/2); ctx.globalAlpha=1; }
+    if(EX.shooting){ const P=7, ph=t%P, seed=Math.floor(t/P); if(ph<.9){ const rr=rng(seed*977+5), p=ph/.9, sx=W*(.3+.6*rr()), sy=H*(.04+.16*rr()), Lg=W*.38;
+        const hx=sx-p*Lg, hy=sy+p*Lg*.42, tx=hx+90, ty=hy-38; const g=ctx.createLinearGradient(hx,hy,tx,ty);
+        g.addColorStop(0,`rgba(255,255,255,${(1-p).toFixed(2)})`); g.addColorStop(1,"rgba(255,255,255,0)"); ctx.strokeStyle=g; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(tx,ty); ctx.stroke(); } }
+    if(EX.petals){ if(!this.petalList||this.petalList.w!==W){ const R3=rng(31); this.petalList=Array.from({length:Math.round(10+W/60)},()=>({x:R3()*W,y:R3()*H,s:3+R3()*5,a:R3()*TAU,vx:-6+R3()*12,vy:14+R3()*22,va:-1+R3()*2,c:R3()<.5?"255,182,206":"255,214,228"})); this.petalList.w=W; }
+      for(const p of this.petalList){ p.y+=p.vy*dt; p.x+=(p.vx+Math.sin(t+p.a)*10)*dt; p.a+=p.va*dt; if(p.y>H+10){ p.y=-10; p.x=Math.random()*W; }
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=`rgba(${p.c},.55)`; ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*.55,0,0,TAU); ctx.fill(); ctx.restore(); } }
+    const SECRET = EX.secretText && (t%26)>20.5, TS=[";~","iloveyou","i.love.you.moni."];
+    const goldOn = EX.goldLetters && (t%30)<3.2, gx=((t%30)/3.2)*W*1.5-W*.25;
+    const dewSeed=Math.floor(t*1.4);
+    ctx.textBaseline="top"; let letters=0;
+    for(let r=0;r<rows;r++) for(let q=0;q<cols;q++){ const k=r*cols+q, m=mat[k]; if(!m) continue;
+      let nmin=Infinity; if(q>0&&mat[k-1]) nmin=Math.min(nmin,near[k-1]); if(q<cols-1&&mat[k+1]) nmin=Math.min(nmin,near[k+1]);
+      if(r>0&&mat[k-cols]) nmin=Math.min(nmin,near[k-cols]); if(r<rows-1&&mat[k+cols]) nmin=Math.min(nmin,near[k+cols]);
+      const edge= nmin<Infinity ? 1-.55*sm(.1,.5,near[k]-nmin) : 1;
+      let R=cr[k]*edge, G=cg[k]*edge, Bc=cb[k]*edge;
+      if(growth<1){ const w=Math.max(0,1-(t*0.45)); R+= (255-R)*w*.35; G+=(244-G)*w*.35; Bc+=(248-Bc)*w*.35; }
+      R=R>255?255:R; G=G>255?255:G; Bc=Bc>255?255:Bc;
+      const lum=.3*R+.59*G+.11*Bc; if(lum<6) continue;
+      const lvl=(lum>52?1:0)+(lum>118?1:0), petal=(m===1||m>=10), tk=(SECRET&&petal)?TS[lvl]:this.TOK[m][lvl]; let ch2=tk[(q+5*r)%tk.length];
+      const x=q*cw, y=r*ch;
+      if(goldOn){ const d=Math.abs(x-gx); if(d<46){ const f=(1-d/46)*.75; R+=(255-R)*f; G+=(208-G)*f; Bc+=(96-Bc)*f; } }
+      if(EX.dew && petal && ((q*928371+r*123457+dewSeed*7919)>>>0)%240===0){ R=G=Bc=255; ch2="*"; }
+      if(LT){ ctx.fillStyle=`rgb(${R+(255-R)*.5|0},${G+(255-G)*.5|0},${Bc+(255-Bc)*.5|0})`; ctx.fillRect(x,y,cw+.5,ch+.5);
+        if(ch2!==" "){ ctx.fillStyle=`rgb(${R*.7+61*.18|0},${G*.7+31*.18|0},${Bc*.7+47*.18|0})`; ctx.fillText(ch2,x,y); letters++; } }
+      else { ctx.fillStyle=`rgb(${R*.5|0},${G*.5|0},${Bc*.5|0})`; ctx.fillRect(x,y,cw+.5,ch+.5);
+        if(ch2!==" "){ ctx.fillStyle=`rgb(${R|0},${G|0},${Bc|0})`; ctx.fillText(ch2,x,y); letters++; } } }
+    if(EX.fireflies){ for(let i=0;i<9;i++){ const fx=W*(.5+.42*Math.sin(t*.13*(i+1)+i*2.1)*Math.cos(t*.07+i)), fy=H*(.42+.3*Math.sin(t*.11*(i%4+1.5)+i*1.3));
+        const a=.35+.65*Math.max(0,Math.sin(t*2.2+i*1.9)); const g=ctx.createRadialGradient(fx,fy,0,fx,fy,9); g.addColorStop(0,`rgba(230,255,150,${(a*.9).toFixed(2)})`); g.addColorStop(1,"rgba(230,255,150,0)");
+        ctx.fillStyle=g; ctx.fillRect(fx-9,fy-9,18,18); ctx.fillStyle=`rgba(250,255,210,${a.toFixed(2)})`; ctx.fillRect(fx-1,fy-1,2,2); } }
+    // dust flying in
+    for(let i=0;i<pending.length;i+=6){ const p=pending[i+2], tx=pending[i], ty=pending[i+1];
+      const ang=p*5+i*.01, rad=p*this.w*.55; const x=tx+Math.cos(ang)*rad, y=ty-Math.abs(Math.sin(ang))*rad*.6+p*this.h*.25;
+      const mixv=Math.pow(p,1.5), DU=this.extras.goldDust?[226,168,60]:(LT?[236,96,150]:[150,226,255]); ctx.fillStyle=`rgb(${(pending[i+3]*(1-mixv)+DU[0]*mixv)|0},${(pending[i+4]*(1-mixv)+DU[1]*mixv)|0},${(pending[i+5]*(1-mixv)+DU[2]*mixv)|0})`;
+      ctx.fillRect(x,y,2.2,2.2); }
+    if(this.hud && !BQ){ const deg=((yaw*180/Math.PI)%360+360)%360;
+      this.hud.textContent=`for.moni\nrotation ${deg.toFixed(2).padStart(6,"0")}°   bloom ${Math.round(this.bloom*100)}%\nletters ${letters.toLocaleString("en-IN")}`; }
+  }
+}
+
+</script>
+<script>
+// One message per day. Day 1 is the first entry. Special dates (birthdays,
+// the 29th of each month, Valentine's week, festivals) are set in SPECIAL below
+// and take the place of the plain message for that day.
+const MESSAGES = [
+"Day one. I couldn't give you real flowers, so I planted you a whole year of them. Come back tomorrow, there's another one waiting.",
+"You are my favourite notification. That's it. That's the message.",
+"Drink a full glass of water right now and tell me you did. Pretend I'm standing there making a face.",
+"I like who I am when I'm with you. I like who I am when I'm thinking about you too, which is most of the time.",
+"If I could post you a hug through the screen, this flower would be it.",
+"Tiny mission for today: look at the sky once, properly. I'll do the same from here, and it'll be the same sky.",
+"You have the kind of laugh that makes a whole room better. Mine especially.",
+"Remember to eat something proper today. Not chips. Okay, also chips.",
+"Some days I miss you in a loud way. Today it's the quiet kind, the kind that just sits next to me all day.",
+"You're the first person I want to tell everything to. Good news, bad news, weird dog I saw. All of it.",
+"Send me a voice note today. Any length. I just want to hear your voice saying something ordinary.",
+"Thank you for being patient with me, even when I'm being a complete idiot about something.",
+"You make the distance feel like a detail instead of a problem.",
+"Today's flower has no pollen, no thorns and no expiry date. Kind of like how I feel about you.",
+"Put on your favourite song and dance for exactly ten seconds. Nobody's watching. I'm imagining it though.",
+"Fun fact: I smile at my phone like a fool every time your name pops up. My batchmates have noticed.",
+"You don't have to be productive today to deserve good things. You already do.",
+"I hope something small and nice happens to you today. And if it doesn't, here's this.",
+"If you're tired, rest. The world can wait. I can wait. The flowers definitely can.",
+"I would choose you in every version of this life. Even the one where we both have terrible haircuts.",
+"Your turn: tell me one thing that made you smile today. I'm collecting them.",
+"I think about Sunder Nursery and the way the light falls there, and somehow it always ends up being about you.",
+"You are so much stronger than you give yourself credit for. I see it even when you don't.",
+"Wear something today that makes you feel pretty. You'll be pretty anyway, but still.",
+"Here is a reminder that you are deeply, ridiculously, unreasonably loved.",
+"One day this will be a story we tell: the year we were in different cities and still talked every single day.",
+"Stretch for one minute. Shoulders down, jaw unclenched. There. Better.",
+"I love how you notice small things. The way you notice things makes me notice them too.",
+"You're my safe place. I hope I'm yours.",
+"Text me the word 'orchid' today and I'll know you opened this one.",
+"Nobody does that thing with your eyes when you're trying not to laugh like you do.",
+"If today was hard, I'm proud of you for getting through it. If it was easy, I'm proud of you anyway.",
+"I like us. I like us a lot.",
+"Make yourself a cup of chai or coffee and drink it slowly. That's an order from your boyfriend.",
+"You make ordinary days feel like they're worth remembering.",
+"I hope you know you're allowed to take up space. Loudly, if you want.",
+"Every train between Ahmedabad and Delhi is basically a love letter on wheels.",
+"Close your eyes for five seconds and picture my most annoying face. You're welcome.",
+"The best part of my day is usually a part that has you in it.",
+"Be gentle with yourself today. You'd be gentle with anyone else, so do the same for you.",
+"I'm still a little amazed that out of everyone, I get to be the one who loves you.",
+"Go outside for five minutes today, even if it's just to the gate and back.",
+"You are not too much. You are exactly enough, and then some.",
+"I keep a little list in my head of things I want to do with you. It's getting very long.",
+"Your kindness is one of the most beautiful things about you, and you have a lot of beautiful things.",
+"Today, say one nice thing to yourself out loud. Yes, out loud. I'll know if you skip it.",
+"Distance is just kilometres. We're good at kilometres.",
+"You're my favourite person to do nothing with.",
+"I hope you slept well. If you didn't, nap. Naps are a love language.",
+"Whatever you're worried about right now, we'll figure it out. Together, like always.",
+"Look at your promise ring for a second. That's me, saying hi.",
+"I love the way you say my name when you're happy.",
+"Take a photo of something blue today and send it to me. Bonus points if it's the sky.",
+"You make me want to be a better person, and you never even ask me to.",
+"There's no version of my future that I imagine without you in it.",
+"You deserve flowers every day. So here we are.",
+"If you're reading this in bed, put the phone down after and sleep. Goodnight, Moni.",
+"You are the reason I check the train timings more than my timetable.",
+"I'm sending you a slow, warm, very long hug. It'll arrive in about 2 seconds.",
+"Your opinion matters to me more than almost anyone's. Even when you're wrong. Especially then.",
+"Today's challenge: find one thing in your room that reminds you of me. Tell me what it is.",
+"I love you on your best days and I love you on your grumpy ones. The grumpy ones are kind of cute.",
+"You've made a lot of my plain days feel like small festivals.",
+"Eat a fruit today. I'm told it's good for you. I'm also told I should eat one. We'll do it together.",
+"When I think of home, I think of you. Even when I'm in a hostel room in Ahmedabad.",
+"Thank you for every 'did you eat?' text. They matter more than you know.",
+"You're brave in quiet ways that people don't always notice. I notice.",
+"If we were together right now, I'd be stealing food off your plate. Consider this a formal warning.",
+"Take three slow breaths. In, out. You've got this, whatever this is.",
+"You're the kind of person people are lucky to know. I'm the luckiest of them.",
+"I think you'd look beautiful in any light, but especially the evening kind.",
+"Today, drink water, eat well, laugh at something stupid. In that order or any order.",
+"You never have to earn my love. It's already all yours.",
+"Some people find their person. I found my person and my best friend in the same human.",
+"I hope you're proud of how far you've come. I really am.",
+"Send me a picture of your face today. I'm running low on my supply.",
+"You make my heart do this tiny skip thing. Still. After all this time.",
+"There's a version of today where I'm right next to you. I'm practising for it in my head.",
+"When the day gets loud, remember there's one person whose whole world goes quiet when you talk.",
+"I love your mind. The way you think about things is one of my favourite places to visit.",
+"Do one thing today just because it makes you happy. No reason needed.",
+"I'm counting down to seeing you again. Every day here is one day closer.",
+"You are my calm. You are also, sometimes, my chaos. I like both.",
+"Tell me about your day tonight. The boring parts too. I want the boring parts.",
+"You're doing better than you think you are. Truly.",
+"I hope today is soft with you.",
+"Hum something today. Whatever song you hum first, that's our song of the day.",
+"I'd cross every city in this country for you. Luckily it's only one or two.",
+"The world is better because you're in it. My world, very much so.",
+"You have a way of making people feel safe. Thank you for doing it for me.",
+"Open the window for a minute today and let some fresh air in. Then think of me. In that order.",
+"If I had one wish, I'd use it on a random Tuesday with you. Nothing special. Just us.",
+"Every time you're kind to someone, the world gets a tiny bit better. You do it so often.",
+"I'm proud to be yours. I'll say it as often as you need to hear it.",
+"Write down one thing you're grateful for today. I'll go first: you.",
+"You can call me anytime. That's not a message, that's a promise.",
+"Your hand fits mine like it was measured for it.",
+"Today, wear your hair the way I like it. Or don't. I'll love it either way.",
+"Little reminder that you're my favourite hello and my hardest goodbye.",
+"I hope you know how often I brag about you. It's frankly embarrassing.",
+"Rest isn't lazy. Rest is how flowers get ready to bloom.",
+"You make even group project chaos feel survivable just by texting me 'you've got this'.",
+"Picture us at Haveliya, laughing at something dumb. Hold that picture for a second.",
+"You don't need to have it all figured out. Nobody does. I'm here while you figure.",
+"I love you more than I say, and I say it a lot.",
+"Treat yourself to something small today. A sweet, a song, a nap. Bill it to me.",
+"One day we'll have a little balcony full of plants you're not allergic to. I'm already planning it.",
+"Being loved by you feels like coming in from the cold.",
+"Count the flowers you've opened so far. Every one of them is me thinking about you.",
+"You are such a good person. I don't think you hear that enough.",
+"Whatever today brings, the evening phone call is still ours.",
+"Go stand in the sun for a few minutes. You're basically a flower. Flowers need sun.",
+"Your smile has ruined all other smiles for me. Thanks a lot.",
+"I hope you laugh until your stomach hurts at least once today.",
+"Honestly, you're the best decision I've ever made, and I once chose MICA, so that's saying something.",
+"Text me a random emoji right now. I'll try to guess your mood from it.",
+"I miss your face. Specifically the face you make when I say something stupid.",
+"You are a whole garden on your own. This is just a small copy.",
+"You make the future look like something to look forward to.",
+"Put your phone on silent for an hour today and do something just for you.",
+"If you ever doubt it: yes, I still feel the butterflies. There's one flying around this flower for proof.",
+"Thank you for choosing me back. Every day. I don't take it lightly.",
+"You're allowed to have a slow day. Slow days grow things too.",
+"I love that we can talk for hours about nothing and it still feels like something.",
+"Tonight, look for the moon. If you find it, send it to me. We'll compare moons.",
+"There's nobody I'd rather be bored with.",
+"You are my favourite chapter, and we're still in the early pages.",
+"Sit somewhere comfortable and read one page of anything today. A book, a menu, this flower.",
+"I hope today someone is as kind to you as you are to everyone.",
+"I love that you're you. Unedited. Unfiltered. Exactly you.",
+"Remind me to tell you this in person: you make me ridiculously happy.",
+"You're the reason my playlist is 70% love songs now. Unacceptable. Keep doing it.",
+"If you feel far from me today, scroll back up the garden. Every flower is proof I'm close.",
+"Hydrate, my little orchid. I mean it.",
+"I'd rather have a bad day with you than a good day without you.",
+"You're the most beautiful person I know, and I mean the inside first.",
+"Smile at a stranger today. They'll wonder why. You'll know it was for me.",
+"Every 'goodnight' from you makes the next morning easier.",
+"I think the universe got something very right when it put us in the same story.",
+"Do you know how good you are at loving people? Because you're really, really good at it.",
+"Pick a song that sounds like us and send it to me. I'll listen to it on repeat.",
+"I'm holding your hand in my head right now. Squeeze back.",
+"You're the plot twist I never saw coming and the ending I want.",
+"Ten-minute walk today. No phone. Just you and whatever the weather is doing.",
+"You have the softest heart I know. Protect it, but don't hide it.",
+"I'm grateful for you in a way I don't have enough words for. So here's a flower instead.",
+"One day we'll laugh at how much we missed each other. Today is not that day. Today I just miss you.",
+"Wherever you are reading this, I hope you're warm and fed and loved. The last one is guaranteed.",
+"Write me a one-line note today. On paper. Keep it. Give it to me when we meet.",
+"You turn my overthinking into undertinking. Is that a word? It is now.",
+"I love you in the morning, before chai, which is the truest love there is.",
+"You make me brave. I don't think you know that.",
+"If anyone is mean to you today, they will have to deal with me. And this flower. Mostly me.",
+"Take a picture of your hand and send it. I want to see the ring.",
+"I hope you know you're the best part of every story I tell.",
+"Look at how many flowers you've opened. That's a lot of days I've loved you on purpose.",
+"Your voice is my favourite sound in the whole world. Tied with your laugh.",
+"Make your bed today. Then lie down on it dramatically. You've earned both.",
+"I believe in you so much it's almost annoying.",
+"You're the sunshine on my laptop screen at 2am during a case comp.",
+"There's no one I'd rather miss than you. It's a weird compliment. Take it.",
+"Today, do one thing slowly. Eat, walk, read, breathe. Slow is good.",
+"I'm still learning you, and it's my favourite subject.",
+"You're my favourite place to rest my head, even from far away.",
+"Let someone take care of you today. Even if that someone is just future-you with a snack.",
+"You light up every video call. Even the laggy ones.",
+"I love your stubbornness. Most of the time.",
+"If you can, call your mom or a friend today. Spread some of that love around.",
+"There's nobody else. There's just you.",
+"Think about one place you want us to go together. Tell me tonight. Let's start a list.",
+"I hope you feel how much I'm rooting for you. Front row, loudest voice.",
+"You are a whole sunrise of a person.",
+"Wear something cosy and be cosy for an hour. That's your whole task today.",
+"I love that you're my girlfriend and also my favourite person to gossip with.",
+"Every day with you is a day I'd happily live again.",
+"Do a little stretch, then text me 'done'. I'll send you a gold star.",
+"I don't need a reason to love you. You keep giving me reasons anyway.",
+"If today feels heavy, put some of it down. I'll help carry the rest.",
+"Your eyes are my favourite colour. Whatever colour that is that day.",
+"Leave a little note somewhere for someone today. Kindness is contagious and you're very contagious.",
+"I hope you know you can tell me anything. Anything at all.",
+"Being apart taught me exactly how much I love being with you.",
+"You're the reason I believe soulmates might be real.",
+"Make a wish today. Any wish. I'll try to grant it, within a student budget.",
+"I love the way you look at me when you think I'm not looking.",
+"You don't have to be strong all the time. You can lean on me.",
+"Open your gallery and find a photo of us. Look at it for a minute. That's today's homework.",
+"I'm not good at many things, but I'm very good at loving you.",
+"You make even silence comfortable.",
+"Send me a photo of whatever you're eating today. I need to know you ate.",
+"You're my person. Plain and simple.",
+"I like to think that somewhere, a version of us is sitting in Sunder Nursery right now, doing nothing, happily.",
+"The world needs more people like you. I'll settle for having you.",
+"Take a deep breath and let your shoulders drop. You were holding them up again, weren't you?",
+"Thank you for every time you've believed in me when I didn't.",
+"I could listen to you talk about anything. Even the things you're mad about. Especially those.",
+"You're my reason to look forward to tomorrow.",
+"Dance in your kitchen today. Or your room. Or wherever. Short dance, big energy.",
+"I love you a little more than yesterday, and yesterday was a lot.",
+"You're so much more than enough.",
+"Promise me you'll go to bed before midnight tonight. Okay, before 1. Deal.",
+"I keep finding new things to love about you. It's getting out of hand.",
+"You make me feel at home in my own skin.",
+"Spend five minutes today doing something you used to love as a kid. Colouring, swinging, anything.",
+"You're my favourite good news.",
+"No matter how busy we get, there's always time for you. Always.",
+"Your happiness matters to me more than almost anything.",
+"Tell me one dream you've never told anyone. Only if you want to. I'll keep it safe.",
+"I hope you're having the kind of day you deserve, which is a very good one.",
+"You're the best thing that happened to me in 2025, 2026, and very likely every year after.",
+"Find a quiet spot today and just sit there for two minutes. Peace is a flower too.",
+"I'll love you through every season. This flower doesn't wilt and neither will that.",
+"You have the most beautiful way of making people feel seen.",
+"Text me 'I love you' in the most dramatic way possible today. Capitals, emojis, everything.",
+"You're my comfort person and my excitement person. That's rare.",
+"When I can't sleep, I think about you and suddenly I can.",
+"Put on something that smells nice today. A perfume, a lotion, anything. Feel nice for yourself.",
+"I'm in love with the way your mind works and the way your heart feels.",
+"You've made my world softer.",
+"Do a small kind thing for yourself today and don't feel guilty about it.",
+"There's a whole future I'm excited about, and it's mostly because you're in it.",
+"You're so lovely it should be illegal.",
+"Look out of the window and count three things you can see. Tell me the third one.",
+"I love you on purpose, every single day.",
+"You make me laugh harder than anyone ever has.",
+"Today, forgive yourself for something small. Let it go like a petal.",
+"I'll always want to hear your side of the story.",
+"I'm glad it's you. I'm so glad it's you.",
+"Pick tonight's call topic: worst movie ever, best food ever, or where we'll live one day.",
+"You make me feel like the luckiest guy in every room.",
+"I hope this flower makes you smile even a little. That's all it's here for.",
+"Hug a pillow today and pretend it's me. Then text me 'got it'.",
+"You make the hard days lighter just by existing.",
+"Your heart is my favourite thing in the world.",
+"Today, compliment someone honestly. Watch their face light up. That's what you do to me daily.",
+"I want to grow old and annoying with you.",
+"You're my favourite kind of trouble.",
+"Wear your comfiest clothes and claim the whole evening for yourself.",
+"I'd write your name in every margin if I still had notebooks.",
+"You are endlessly worth it.",
+"Sing a line of a song to me in a voice note. Any song. Off-key encouraged.",
+"I miss you, but it's the good kind of missing, the kind that means you're worth it.",
+"You're my favourite place to be, and I can't even be there right now.",
+"Have something sweet today. Life is short and you deserve dessert.",
+"I love how you love the people around you.",
+"Somewhere between Delhi and Ahmedabad there's a lot of land, and none of it can keep me from you.",
+"Take a photo of today's sky at sunset. We'll start a collection.",
+"You make me want to remember everything.",
+"I'm always on your team. Always.",
+"Light a candle or a lamp this evening and sit in the glow for a bit. Cosy is mandatory.",
+"You're the best part of my every day, even the days I don't see you.",
+"I hope you know you can be soft with me.",
+"Write down three things you like about yourself. If you get stuck, call me. I have a list.",
+"You're my forever favourite.",
+"I'd pick you over sleep, food and free Wi-Fi. That's real love.",
+"Give yourself a little pat on the back today. You've earned it. I'm doing one for you too.",
+"You've taught me what it means to be loved well.",
+"Every flower in this garden has your name on it, even the ones you haven't opened yet.",
+"Send me a picture of your shoes today. Random, I know. I just want to know where you're walking.",
+"You're the reason I'm always smiling at my phone in class.",
+"I love the little things about you that nobody else notices.",
+"Turn off the lights for a minute tonight and look for stars. Even one counts.",
+"You're my best friend who I also want to marry. Technically engaged, remember.",
+"I hope you're laughing a lot today. Your laugh deserves the exercise.",
+"Treat today like a soft reset. New flower, new start.",
+"You make me so proud to be yours.",
+"There's no distance in the world that changes how I feel about you.",
+"Tell me something you're looking forward to. I want to look forward to it with you.",
+"You're my favourite question and my answer.",
+"I hope you feel beautiful today, because you are.",
+"Clean one small corner of your room. Then admire it. Tiny wins are wins.",
+"I love you the way flowers love sun: completely, and always turning towards you.",
+"You're my person, my peace and my favourite distraction.",
+"If you see a dog today, say hi from me.",
+"You make everything feel possible.",
+"I'll be there for every high and every low. Front row.",
+"Wear a colour today that makes you happy. Blue would be very on theme.",
+"You have a beautiful soul. That's the whole message. Go have a lovely day.",
+"I'm saving all my hugs for when I see you. There are a lot of them now.",
+"Eat breakfast. I'm serious. Breakfast.",
+"You've made me believe in long distance, which honestly I didn't before you.",
+"I love every version of you: sleepy, sassy, sulky, silly. All of them.",
+"Draw a tiny flower somewhere today. On your hand, a page, a napkin. Send it to me.",
+"You're my calm after every storm.",
+"I'm so glad we found each other.",
+"Do one stretch for your back today. Thank me later.",
+"You make love feel easy, even when life isn't.",
+"Your heart is so big. Make sure some of that love points back at you.",
+"Tell me which flower in this garden you've liked most so far. I'm curious.",
+"I hope today brings you something to smile about. If not, this flower is on standby.",
+"Every day I'm glad I get to love you.",
+"Go to bed a little early tonight. Your dreams are waiting.",
+"You are my favourite memory and my favourite plan.",
+"I hope you know how special you are. Not 'nice' special. Rare special. Blue orchid special.",
+"Leave your phone in another room for a bit and just be. Then come back and tell me how it felt.",
+"I love you more than my laptop, and I need my laptop.",
+"You make me feel understood in a way nobody else does.",
+"Send me a selfie with your best 'I miss you' face.",
+"You're the one. You've been the one for a while now.",
+"Thank you for being exactly who you are.",
+"Wrap yourself in a blanket and watch one episode of something silly. Doctor's orders. I'm the doctor.",
+"Your love is the best thing I've ever been given.",
+"I hope you never stop being this wonderful. You won't. You can't help it.",
+"Look in the mirror and say 'Chiraag thinks I'm amazing'. Because I do.",
+"You make me want to plan holidays I can't afford yet.",
+"I'm right here, even when I'm far away.",
+"Spend a minute today being proud of yourself. A full minute. Set a timer.",
+"Every time I see something beautiful, I want to show it to you first.",
+"You're my favourite thought before I fall asleep.",
+"Drink something warm and imagine me sitting across from you, talking too much.",
+"I love that our love is a little silly and very real.",
+"You're my happy place, my safe place, my everything place.",
+"Plan one fun thing for this weekend, even if it's just a long nap.",
+"I hope you know I'd do it all again. Every phone call, every goodbye at the station. All of it.",
+"You make my heart feel full.",
+"Tell me a joke today. A bad one. I'll laugh anyway.",
+"I'm lucky. I'm so lucky it's unfair to everyone else.",
+"You're the most beautiful part of my life.",
+"Do something kind for a stranger today and don't tell anyone. Except me.",
+"I hope your day is gentle and your evening is cosy.",
+"You've turned this year into something I'll always remember.",
+"Hold your hand over your heart for a second. That warm thing? That's yours. Take care of it.",
+"I'll always choose you. Even when it's hard. Especially then.",
+"You are, without question, my favourite human.",
+"Tidy your bag today. Find something forgotten in it. Tell me what it was.",
+"Your presence is a present. Sorry, I had to.",
+"I love you with all of my heart and some of my brain.",
+"Write the date on a piece of paper and the word 'happy' next to it. Make it true.",
+"You're my most important person.",
+"We're almost through the year of flowers. You made every one of these days better.",
+"Plan our next meeting in your head today. Every detail. Then tell me.",
+"Thank you for being my home.",
+"You've opened so many of these. Thank you for coming back every day. I love that you did.",
+"I hope you know this garden was the easiest thing I ever made, because I just had to think about you.",
+"Soon this year of flowers ends, but I'm not going anywhere.",
+"You make my whole life brighter.",
+"Read back some of the old flowers today. Every word still stands.",
+"You're my favourite always.",
+"I love you. I loved you on day one of this garden, and I love you more today.",
+"Tomorrow is the last flower. Don't peek. Just know it's my favourite one."
+];
+
+// Flower the reader sees on a special day can be forced with `flower`.
+// `gem` adds a birthstone that floats beside the flower.
+// Keys are "month-day" with months counted from 1.
+const SPECIAL = {
+  "12-25": {title:"Christmas", flower:"redrose",
+    text:"Merry Christmas, Moni. I'm not Santa, but I did make you a garden. If you were here, I'd be stealing your plum cake."},
+  "12-31": {title:"Last day of the year", flower:"sunflower",
+    text:"Last day of 2026. It was the year we did distance, and we did it well. Thank you for every single day of it."},
+  "1-1": {title:"Happy New Year", flower:"cherry",
+    text:"Happy New Year! My only resolution: love you louder. Also drink more water. Mostly the first one."},
+  "2-7": {title:"Rose Day", flower:"redrose",
+    text:"Happy Rose Day. A real one would make you sneeze, so here's one that never will. It means exactly what you think it means."},
+  "2-8": {title:"Propose Day", flower:"redtulip",
+    text:"Happy Propose Day. I'd propose again, but we're already technically engaged, so I'll just propose we stay like this forever."},
+  "2-9": {title:"Chocolate Day", flower:"gerbera",
+    text:"Happy Chocolate Day. Go eat some chocolate. Bill it to me. I'll pay you back in kisses, with interest."},
+  "2-10": {title:"Teddy Day", flower:"hydrangea",
+    text:"Happy Teddy Day. Hug the softest thing you own and pretend it's me. I'm softer, but it'll do for now."},
+  "2-11": {title:"Promise Day", flower:"pinkorchid",
+    text:"Happy Promise Day. We already have the rings, so here's one more promise: I'll keep showing up for you. Every day. Like these flowers."},
+  "2-12": {title:"Hug Day", flower:"peony",
+    text:"Happy Hug Day. I'm owing you so many hugs by now that you should start charging interest."},
+  "2-13": {title:"Kiss Day", flower:"stargazer",
+    text:"Happy Kiss Day. Consider one sent from Ahmedabad, express delivery, landing on your forehead about now."},
+  "2-14": {title:"Valentine's Day", flower:"redrose", gem:"both",
+    text:"Happy Valentine's Day, Moni. You're the easiest yes of my life. Today's rose comes with both of our stones, because it's our day."},
+  "3-6": {title:"My birthday", flower:"forget", gem:"aquamarine",
+    text:"It's my birthday, and the only gift I want is you, smiling at this. The aquamarine is my stone. It's yours now, like the rest of me."},
+  "4-3": {title:"Happy birthday, Moni", flower:"orchid", gem:"diamond",
+    text:"Happy birthday, my love. A blue orchid, the rarest flower in the garden, and a diamond for the girl born in April. You are the best thing the world ever made on a 3rd of April. I hope today feels like being hugged by everyone who loves you, and I'm squeezing the hardest."},
+  "7-29": {title:"Two years of us", flower:"redrose", gem:"both",
+    text:"Two years. 29 July 2025 was the best day I didn't know was the best day yet. Here's a red rose with your diamond and my aquamarine, side by side, like us. Happy anniversary, Moni. Here's to every year after this one."},
+  "12-16": {title:"The last flower", flower:"orchid", gem:"both",
+    text:"Day 365. A whole year of flowers, one for every day, and every one of them meant. The garden ends here, but the gardener isn't going anywhere. I love you, Moni. Now let's go plant the next year together."}
+};
+
+// The 29th of each month: month-anniversary notes. {M} becomes the count.
+const MONTHIVERSARY = [
+  "{M} months of us today. Every month, I'm a little more sure.",
+  "Happy {M} months, Moni. Still my favourite thing I ever started.",
+  "{M} months. If someone had told me on 29 July how happy I'd be, I wouldn't have believed them.",
+  "It's the 29th. {M} months of you, and somehow it still feels new.",
+  "{M} months in, and you still give me butterflies. Look, there's one right there."
+];
+
+</script>
+<script src="config.js"></script>
+<script>
+{
+/* ---------- settings you can change ---------- */
+const START = new Date(2026, 11, 17);      // Day 1 of the garden (months start at 0, so 11 = December)
+const TOGETHER = new Date(2025, 6, 29);    // 29 July 2025
+const DAYS = 365;
+/* --------------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const DAY_MS = 86400000;
+const mid = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dateOf = n => new Date(START.getFullYear(), START.getMonth(), START.getDate() + n - 1);
+const todayN = () => Math.round((mid(new Date()) - mid(START)) / DAY_MS) + 1;
+const MON = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const DOW = ["sun","mon","tue","wed","thu","fri","sat"];
+const fmt = d => `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+const pad = n => String(n).padStart(3,"0");
+const toHex = c => "#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+
+// ----- build the year -----
+// Shape families: two days in a row never share one, so every day looks different.
+const FAMILY={orchid:"orchid",pinkorchid:"orchid",redrose:"rosette",pinkrose:"rosette",whiterose:"rosette",yellowrose:"rosette",peachrose:"rosette",
+  lavenderrose:"rosette",peony:"rosette",camellia:"rosette",redcamellia:"rosette",ranunculus:"rosette",gardenia:"rosette",carnation:"ruffle",marigold:"ruffle",
+  stargazer:"lily",whitelily:"lily",redtulip:"cup",pinktulip:"cup",magnolia:"cup",daisy:"ray",sunflower:"ray",gerbera:"ray",aster:"ray",cosmos:"ray",
+  lotus:"layered",dahlia:"layered",mum:"layered",zinnia:"layered",cherry:"cluster",jasmine:"cluster",forget:"cluster",hydrangea:"cluster",
+  lavender:"spike",hibiscus:"five",plumeria:"five",periwinkle:"five",morning:"five",iris:"iris"};
+function hueOf(c){ const r=c[0]/255,g=c[1]/255,b=c[2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  if(mx===0||d/mx<.2) return -1;                       // white or pale
+  let h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; return (h*60+360)%360; }
+function colourClash(a,b){ if(!a||!b) return false; const h1=hueOf(FLORA[a].main), h2=hueOf(FLORA[b].main);
+  if(h1<0||h2<0) return h1<0&&h2<0; const d=Math.abs(h1-h2); return Math.min(d,360-d)<38; }
+const R = rng(20250729);
+// Orchids are kept for the days that matter: day 1, her birthday and the last day.
+const ROTATION = FLORA_KEYS.filter(k => FAMILY[k]!=="orchid");
+const MONTHLY = ["redrose","pinkrose","lavenderrose","peony","redcamellia","ranunculus"];
+const YEAR = []; let plain = 0;
+for(let n=1;n<=DAYS;n++){
+  const d = dateOf(n), key = (d.getMonth()+1)+"-"+d.getDate();
+  let e = {n, date:d};
+  const sp = SPECIAL[key];
+  if(sp){ Object.assign(e, {title:sp.title, flower:sp.flower, gem:sp.gem, text:sp.text, fixed:true}); }
+  else if(d.getDate()===29){
+    const months = (d.getFullYear()-TOGETHER.getFullYear())*12 + d.getMonth()-TOGETHER.getMonth();
+    Object.assign(e, {title:`${months} months of us`, flower:MONTHLY[months%MONTHLY.length], fixed:true,
+      text:MONTHIVERSARY[months%MONTHIVERSARY.length].replace("{M}", months)});
+  } else {
+    e.text = MESSAGES[plain % MESSAGES.length]; plain++;
+    if(n===1){ e.flower="orchid"; e.fixed=true; }
+  }
+  if(!e.gem){ if(d.getDate()===3) e.gem="diamond"; else if(d.getDate()===6) e.gem="aquamarine"; }
+  YEAR.push(e);
+}
+// fill the open days, spreading every flower out and keeping neighbours different
+(function schedule(){
+  const lastSeen={}, count={}; ROTATION.forEach(k=>count[k]=0);
+  const fl=i=>(i>=0&&i<YEAR.length)?YEAR[i].flower:null;
+  const tiers=[[28,2,true],[18,2,true],[12,1,true],[6,1,false],[1,1,false]];
+  YEAR.forEach((e,i)=>{
+    if(!e.fixed){
+      const nextFixed = YEAR[i+1]&&YEAR[i+1].fixed ? YEAR[i+1].flower : null;
+      let pick=null;
+      for(const [gap,famBack,colour] of tiers){
+        const ok=ROTATION.filter(k=>{
+          if(lastSeen[k]!=null && e.n-lastSeen[k]<gap) return false;
+          for(let f=1;f<gap&&i+f<YEAR.length;f++){ const y=YEAR[i+f]; if(y.fixed&&y.flower===k) return false; }
+          for(let b=1;b<=famBack;b++){ const p=fl(i-b); if(p&&FAMILY[p]===FAMILY[k]) return false; }
+          if(nextFixed && (FAMILY[nextFixed]===FAMILY[k] || nextFixed===k)) return false;
+          if(colour && (colourClash(fl(i-1),k) || colourClash(nextFixed,k))) return false;
+          return true; });
+        if(ok.length){ const least=Math.min(...ok.map(k=>count[k])); const pool=ok.filter(k=>count[k]===least);
+          pick=pool[(R()*pool.length)|0]; break; }
+      }
+      e.flower=pick;
+    }
+    if(count[e.flower]!=null) count[e.flower]++;
+    lastSeen[e.flower]=e.n;
+  });
+})();
+window.__FAMILY=FAMILY;
+
+// ----- remembered opens (this device only) -----
+let opened = new Set();
+try{ opened = new Set(JSON.parse(localStorage.getItem("moni-garden-v1")||"[]")); }catch(e){}
+const remember = n => { opened.add(n); try{ localStorage.setItem("moni-garden-v1", JSON.stringify([...opened])); }catch(e){} syncOpen(n); };
+
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove("on"),2800); }
+
+// ----- garden -----
+function renderGarden(){
+  const T = todayN(), us = Math.round((mid(new Date())-TOGETHER)/DAY_MS)+1;
+  const card = $("todayCard");
+  if(T < 1){ card.innerHTML = `<div class="k">almost there</div><h2>The garden opens on ${fmt(START)}.</h2>`; }
+  else if(T > DAYS){ card.innerHTML = `<div class="k">all ${DAYS} flowers have bloomed</div><h2>A whole year of them. Every one is still here.</h2><button class="cta" data-open="${DAYS}">see the last flower →</button>`; }
+  else { const e=YEAR[T-1], seen=opened.has(T);
+    card.innerHTML = `<div class="k">day ${pad(T)} / ${DAYS}${e.title? " · "+e.title.toLowerCase():""}</div>
+      <h2>${seen?"You've opened today's flower. Want to see it again?":"Today's flower is waiting for you."}</h2>
+      <button class="cta ${seen?"":"glow"}" data-open="${T}">${seen?"see it again":"open today's flower"} →</button>`; }
+  card.insertAdjacentHTML("beforeend", `<div class="stats"><span>collected <b>${opened.size}</b> / ${DAYS}</span><span>day <b>${us}</b> of us</span></div>`);
+  let html="", cur=-1;
+  YEAR.forEach(e=>{ const d=e.date, mk=d.getFullYear()*12+d.getMonth();
+    if(mk!==cur){ if(cur>=0) html+="</div></div>"; cur=mk;
+      html+=`<div class="month"><h3>${["january","february","march","april","may","june","july","august","september","october","november","december"][d.getMonth()]} ${d.getFullYear()}</h3><div class="grid">`+
+        ["mon","tue","wed","thu","fri","sat","sun"].map(x=>`<div class="dow">${x}</div>`).join("");
+      const lead=(d.getDay()+6)%7; for(let i=0;i<lead;i++) html+=`<div class="blank"></div>`; }
+    const state = e.n>T ? "locked" : (opened.has(e.n) ? "open" : "ready");
+    const F=FLORA[e.flower], tint = state==="open" ? `style="background:${toHex(F.main.map(v=>v+(255-v)*.78))};"` : "";
+    const glyph = state==="locked" ? "·" : (state==="open" ? `<span style="color:${toHex(F.main.map(v=>v*.72))}">@</span>` : "*");
+    html+=`<button class="cell ${state}${e.n===T?" today":""}" data-day="${e.n}" ${tint} aria-label="Day ${e.n}, ${fmt(d)}${state==="locked"?", not yet":""}"><span class="g">${glyph}</span><span>${d.getDate()}</span></button>`;
+  });
+  html+="</div></div>"; $("months").innerHTML=html; renderSyncGarden(T);
+}
+$("garden").addEventListener("click", ev=>{
+  const b=ev.target.closest("[data-open],[data-day]"); if(!b) return;
+  const n=+(b.dataset.open||b.dataset.day), T=todayN();
+  if(n>T){ const d=dateOf(n); toast(`This one blooms on ${d.getDate()} ${MON[d.getMonth()]}. No peeking, Moni.`); return; }
+  location.hash = "day-"+n;
+});
+
+// ----- real photos (Wikimedia Commons, credited) -----
+const PHOTOS = {"orchid": {"a": "পাপৰি বৰা", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Vanda_coerulea_3.jpg"}, "pinkorchid": {"a": "Kev22", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Phalaenopsis_pink_-_Orchid%C3%A9e_01.jpg"}, "redrose": {"a": "Gkm563", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Red_roses_%28Rosa%29_close-up_in_flower_shop_02.jpg"}, "pinkrose": {"a": "Kızıl", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pink_rose%E2%80%93IMG_6796_02.jpg"}, "whiterose": {"a": "Petro Stelte", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:White-Rose-Sitia-Crete.jpg"}, "yellowrose": {"a": "Kızıl", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Yellow_rose%E2%80%93IMG_6796_03.jpg"}, "peachrose": {"a": "T.Kiya", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Rose%2C_Peach_Blossom%2C_%E3%83%90%E3%83%A9%2C_%E3%83%94%E3%83%BC%E3%83%81_%E3%83%96%E3%83%AD%E3%83%83%E3%82%B5%E3%83%A0%2C_%2815571242867%29.jpg"}, "stargazer": {"a": "Skarg", "l": "CC BY 2.5", "u": "https://commons.wikimedia.org/wiki/File:Lilium_orientalis.jpg"}, "whitelily": {"a": "Zachi Evenor", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:ShoshanTzachor-2-wiki-Zachi-Evenor.jpg"}, "redtulip": {"a": "Mister rf", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:01_Small_red_tulip.jpg"}, "pinktulip": {"a": "Benjamin D. Esham", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pink_tulip_flower.jpg"}, "daisy": {"a": "August Geyler", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bellis_perennis_%E2%80%93_Flower.jpg"}, "sunflower": {"a": "Fir0002", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg"}, "lotus": {"a": "T.Voekler", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Sacred_lotus_Nelumbo_nucifera.jpg"}, "cherry": {"a": "Simon Launay", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Cherry_Blossom_%28Unsplash%29.jpg"}, "hibiscus": {"a": "Andy / Andrew Fogg", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Hibiscus_Brilliant.jpg"}, "marigold": {"a": "Aman Srivastava 03", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Orange_Marigold_Flower.jpg"}, "jasmine": {"a": "Habib M'henni", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Arabian_jasmin%2C_Tunisia_2010.jpg"}, "lavender": {"a": "Tyler C.", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Lavender_Flower_Closeup.jpg"}, "forget": {"a": "Sedum / Tauno Erik", "l": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File:Myosotis_arvensis_ois.JPG"}, "hydrangea": {"a": "belvedere04", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:%28Natural%29_Hydrangea_macrophylla%2C_Iwafune%2C_Isumi%2C_Chiba%2C_Japan_2.jpg"}, "peony": {"a": "Ulf Eliasson", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Lactiflora1b.UME.jpg"}, "carnation": {"a": "草花写真館", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:W_carnation4051.jpg"}, "camellia": {"a": "Fir0002", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Camellia_japonica_%27Pink_Perfection%27.jpg"}, "redcamellia": {"a": "Lucas Libre", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Camellia_japonica_flower_with_raindrops_in_the_sun.jpg"}, "dahlia": {"a": "Muhammad Mahdi Karim", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Dahlia_x_hybrida.jpg"}, "cosmos": {"a": "Joydeep", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cosmos_bipinnatus_pink%2C_Burdwan%2C_West_Bengal%2C_India_10_01_2013.jpg"}, "magnolia": {"a": "Jean Tosti", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Magnolia_x_soulangeana_%28Jean_Tosti%29.jpg"}, "gardenia": {"a": "Adriel anv00", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Gardenia_jasminoides_flower_Argentina.jpg"}, "iris": {"a": "GinoMM", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Iris_Germanica_2012-2.jpg"}, "mum": {"a": "Aruna", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Chrysanthemum.JPG"}, "gerbera": {"a": "Jeevan Jose, Kerala, India", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Gerbera_at_Kadavoor.jpg"}, "aster": {"a": "Hectonichus", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Asteraceae_-_Aster_amellus.JPG"}, "zinnia": {"a": "Ermell", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Zinnienbl%C3%BCte_Zinnia_elegans_stack15_20190722-RM-7222254.jpg"}, "morning": {"a": "Russell E", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Ipomoea_tricolor-1.jpg"}, "plumeria": {"a": "Sheba_Also", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Frangipani_Yellow_and_White-1_%2811043565594%29.jpg"}, "ranunculus": {"a": "SuperJew", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Persian_Buttercup_01.jpg"}, "periwinkle": {"a": "O Tupinólogo", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Vinca_%28Catharanthus_roseus%29_cultivada_em_Bag%C3%A9%2C_RS%2C_Brasil_-_55231652268.jpg"}, "lavenderrose": {"a": "inkknife_2000", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Wet_Purple_Rose_4-13-14_%2813979889721%29.jpg"}};
+const photoSrc = k => "photos/"+k+".jpg";
+function photoCredit(k){ const p=PHOTOS[k]; if(!p) return ""; return `${esc(p.a)}, <a href="${esc(p.u)}" target="_blank" rel="noopener">Wikimedia Commons</a> (${esc(p.l)})`; }
+$("realPhoto").addEventListener("click", ()=>{ const e=YEAR[current-1], F=FLORA[e.flower];
+  $("pbImg").src=photoSrc(e.flower); $("pbName").textContent=F.name; $("pbCredit").innerHTML="Photo: "+photoCredit(e.flower);
+  $("photoBox").classList.add("on"); });
+$("photoBox").addEventListener("click", ev=>{ if(ev.target.tagName!=="A") $("photoBox").classList.remove("on","own"); });
+
+// ----- hearts: different shapes, gradients, colours and sizes -----
+const HSHAPES=[
+  "M16 29C6 21 1 15 1 9.5 1 5 4.5 2 8.5 2c3 0 5.7 1.8 7.5 4.5C17.8 3.8 20.5 2 23.5 2 27.5 2 31 5 31 9.5 31 15 26 21 16 29z",
+  "M16 30C4 22 0 16 0 10 0 4.5 4 1 9 1c3.4 0 5.8 2 7 4.5C17.2 3 19.6 1 23 1c5 0 9 3.5 9 9 0 6-4 12-16 20z",
+  "M16 31C9 23 4 16 4 10 4 5 7 2 10.5 2c2.5 0 4.5 2 5.5 4.5C17 4 19 2 21.5 2 25 2 28 5 28 10c0 6-5 13-12 21z",
+  "M16 27C8 21 3 16.5 3 11.5 3 7.6 6 5 9.4 5c2.6 0 4.9 1.5 6.6 3.8C17.7 6.5 20 5 22.6 5 26 5 29 7.6 29 11.5 29 16.5 24 21 16 27z"];
+const HGRAD=[["#ff9ac1","#e2508b"],["#ffd1dc","#ff6f91"],["#c9b6ff","#f39ac7"],["#ffc8a2","#ff6b81"],["#ffe08a","#ff9aa8"],["#9fc3ff","#c9a2ff"],["#ff5e78","#b5174a"],["#fff0f6","#f7a8c8"]];
+let hid=0;
+function heartSVG(){ const id="hg"+(hid++), g=HGRAD[(Math.random()*HGRAD.length)|0], sh=HSHAPES[(Math.random()*HSHAPES.length)|0], kind=Math.random();
+  const ang=(Math.random()*360)|0;
+  const defs=`<defs><linearGradient id="${id}" gradientTransform="rotate(${ang} .5 .5)"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient></defs>`;
+  if(kind<.18) return `<svg viewBox="-2 -2 36 36">${defs}<path d="${sh}" fill="none" stroke="url(#${id})" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+  if(kind<.32) return `<svg viewBox="-2 -2 44 36">${defs}<path d="${HSHAPES[0]}" fill="url(#${id})" opacity=".55" transform="translate(9 -1) scale(.8)"/><path d="${HSHAPES[0]}" fill="url(#${id})" transform="translate(0 4) scale(.85)"/></svg>`;
+  if(kind<.46) return `<svg viewBox="-2 -2 36 36">${defs}<path d="${sh}" fill="url(#${id})"/><path d="M25 3l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff"/></svg>`;
+  return `<svg viewBox="-2 -2 36 36">${defs}<path d="${sh}" fill="url(#${id})"/><ellipse cx="9.5" cy="9" rx="3.2" ry="2" fill="#fff" opacity=".45" transform="rotate(-35 9.5 9)"/></svg>`; }
+function fillHearts(box, n){ box.innerHTML=""; if(matchMedia("(prefers-reduced-motion: reduce)").matches) n=Math.min(n,6);
+  for(let i=0;i<n;i++){ const el=document.createElement("i"), size=10+Math.pow(Math.random(),1.6)*34;
+    el.style.cssText=`left:${Math.random()*96}%;width:${size}px;height:${size}px;--o:${(.35+Math.random()*.5).toFixed(2)};animation-duration:${(14+Math.random()*16).toFixed(1)}s;animation-delay:${(-Math.random()*28).toFixed(1)}s`;
+    el.innerHTML=heartSVG(); const sv=el.firstChild;
+    sv.style.cssText=`--sw:${(6+Math.random()*16).toFixed(0)}px;--r1:${(-25+Math.random()*20).toFixed(0)}deg;--r2:${(5+Math.random()*20).toFixed(0)}deg;animation-duration:${(2.5+Math.random()*3).toFixed(1)}s`;
+    box.appendChild(el); } }
+function heartBurst(x,y,n){ if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const b=document.createElement("div"); b.className="burst"; b.style.left=x+"px"; b.style.top=y+"px";
+  for(let i=0;i<n;i++){ const el=document.createElement("i"), s=12+Math.random()*26, a=Math.random()*Math.PI*2, d=60+Math.random()*120;
+    el.style.cssText=`width:${s}px;height:${s}px;--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d-40).toFixed(0)}px;--rot:${(-40+Math.random()*80).toFixed(0)}deg;--d:${(.9+Math.random()*.7).toFixed(2)}s`;
+    el.innerHTML=heartSVG(); b.appendChild(el); }
+  document.body.appendChild(b); setTimeout(()=>b.remove(),1800); }
+const wideScreen=innerWidth>700;
+fillHearts($("bgHearts"), wideScreen?22:14);
+fillHearts($("stageHearts"), wideScreen?16:10);
+
+// ----- favourites -----
+let favs=new Set();
+try{ favs=new Set(JSON.parse(localStorage.getItem("moni-fav-v1")||"[]")); }catch(e){}
+const saveFavs=()=>{ try{ localStorage.setItem("moni-fav-v1", JSON.stringify([...favs])); }catch(e){} };
+const HEART='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+// ----- milestone surprises -----
+const MILESTONES=[
+  {at:3, title:"Falling petals", gift:"Soft petals now drift down behind every flower.",
+   text:"Three days in a row! That's officially a habit. From today, petals will fall behind every flower, like confetti for showing up."},
+  {at:7, title:"Shooting stars", gift:"Watch the sky: a shooting star crosses it every so often.",
+   text:"One whole week of flowers. I added shooting stars to your sky. Every time you spot one, make a wish. I'll be wishing for you too."},
+  {at:10, title:"A friend for the butterfly", gift:"A pink butterfly now flies with the blue one.",
+   text:"Ten flowers. Look closely, the butterfly has company now. One butterfly shouldn't have to fly alone. Neither should you, and you won't."},
+  {at:15, title:"Fireflies", gift:"Little fireflies now wander around your flowers.",
+   text:"Fifteen flowers. I sent some fireflies to keep your flowers company at night, since I can't be there to do it myself."},
+  {at:25, title:"Golden dust", gift:"Every flower now arrives in a swirl of gold.",
+   text:"Twenty-five days of you opening these. From today, every flower comes in on gold dust, because that's honestly what these days feel like to me."},
+  {at:50, title:"A gold ribbon", gift:"Your bouquet is now tied with gold.",
+   text:"Fifty flowers! Your bouquet just got a gold ribbon. Fifty days of me thinking about you on purpose, and fifty days of you showing up for it."},
+  {at:40, title:"A secret in the letters", gift:"Every so often the letters in your flower spell something. Watch closely.",
+   text:"Forty flowers. I hid something in the code. Keep watching the petals for a few seconds and the letters will tell you what I'm always thinking."},
+  {at:75, title:"Our moon", gift:"A crescent moon now hangs over your garden.",
+   text:"Seventy-five. Here's a moon for your sky. It's the same moon I look at from Ahmedabad, so technically we're always looking at the same thing."},
+  {at:100, title:"Under the stars", gift:"Every flower now blooms under a sky full of stars.",
+   text:"One hundred. Triple digits, Moni. From now on every flower blooms under the stars, the same ones I look up at from here when I miss you."},
+  {at:125, title:"Dewdrops", gift:"Tiny dewdrops now sparkle on the petals.",
+   text:"A hundred and twenty-five flowers. Dewdrops now sparkle on every petal, because the best things in this garden should shine a little."},
+  {at:150, title:"Your name in the stars", gift:"Look up: there's a constellation with your name in it.",
+   text:"One hundred and fifty. I put your name in the stars. Find it in the sky above your flower. Astronomers will be very confused. I don't care."},
+  {at:200, title:"A third butterfly", gift:"A golden butterfly joins the other two.",
+   text:"Two hundred flowers. A third butterfly moved into the garden. At this point it's basically a family, and I'm very okay with that."},
+  {at:250, title:"Northern lights", gift:"Soft northern lights now ripple across your sky.",
+   text:"Two hundred and fifty! I can't take you to see the northern lights yet, so I brought a little of them here. The real ones are on our list."},
+  {at:300, title:"Our stones, together", gift:"Your diamond and my aquamarine now hang from your bouquet.",
+   text:"Three hundred. I hung our birthstones on your bouquet: your diamond and my aquamarine, swinging from the same ribbon. That's us. Same ribbon, always."},
+  {at:333, title:"Golden hour", gift:"Every now and then, a golden shimmer runs through your flower.",
+   text:"Three hundred and thirty-three. A pretty number for a pretty girl, so now the letters turn gold every once in a while."},
+  {at:365, title:"Every single flower", gift:"The whole year, all in one bouquet.",
+   text:"You collected all of them. 365 flowers, every message, every 'did you eat', every goodnight, all tied together in one bouquet. Thank you for letting me love you one flower at a time. Now come here so I can give you the real thing."}
+];
+let msSeen=new Set(); try{ msSeen=new Set(JSON.parse(localStorage.getItem("moni-ms-v1")||"[]")); }catch(e){}
+const saveMs=()=>{ try{ localStorage.setItem("moni-ms-v1", JSON.stringify([...msSeen])); }catch(e){} };
+function extrasFor(c){ return {butterflies: c>=200?3:(c>=10?2:1), petals:c>=3, shooting:c>=7, fireflies:c>=15, goldDust:c>=25, secretText:c>=40, goldRibbon:c>=50,
+  moon:c>=75, stars:c>=100, dew:c>=125, nameStars:c>=150, aurora:c>=250, bqGems:c>=300, goldLetters:c>=333}; }
+// hidden secrets, found by doing things rather than counting flowers
+const SECRETS=[
+  {id:"s-tap", title:"You found a secret!", hint:"Be a little curious with a flower.", gift:"A rain of hearts, just for you.",
+   text:"You tapped my flower seven times. Either you're curious or you really like me. Both are correct. Here's a little rain of hearts."},
+  {id:"s-night", title:"Night owl", hint:"Visit when you should be asleep.", gift:"A goodnight note, saved here for any sleepless night.",
+   text:"It's late, Moni. This flower will still be here tomorrow. Put the phone down, close your eyes, and I'll see you in the morning. Goodnight, my love."},
+  {id:"s-morning", title:"Early bird", hint:"Visit before the world wakes up.", gift:"A good morning note, saved here for slow mornings.",
+   text:"You opened this before 8 in the morning? Look at you. Good morning, sunshine. Drink some water, eat breakfast, and have the loveliest day."},
+  {id:"s-press", title:"A little pressed book", hint:"Keep the notes you love.", gift:"Ten pressed flowers, all yours.",
+   text:"You've pressed ten of my notes. Knowing some of these stuck with you makes me happier than I can explain. I'll keep writing them."}];
+function unlockSecret(id, delay){ if(msSeen.has(id)) return; msSeen.add(id); saveMs(); const s=SECRETS.find(x=>x.id===id);
+  setTimeout(()=>{ if(id==="s-tap") heartRain(); showSurprise(s,false); renderKeepButtons(); }, delay||600); }
+function heartRain(){ for(let i=0;i<7;i++) setTimeout(()=>heartBurst(innerWidth*(.1+.8*Math.random()), innerHeight*(.15+.5*Math.random()), 10), i*180); }
+const sQueue=[];
+function showSurprise(m, replay){
+  if($("surprise").classList.contains("on")){ sQueue.push([m,replay]); return; }
+  $("scard").innerHTML=`<div class="k">${m.id?(replay?"secret":"secret found"):`surprise ${replay?"":"unlocked "}· ${m.at} flowers`}</div><div class="big">${m.id?"✦":m.at}</div>
+    <h3 id="sTitle">${esc(m.title)}</h3><p>${esc(m.text)}</p><div class="gift">${esc(m.gift)}</div>
+    <button class="cta" id="sClose">${replay?"close":"keep going"} →</button>`;
+  $("surprise").classList.add("on"); $("sClose").onclick=()=>{ $("surprise").classList.remove("on"); const nx=sQueue.shift(); if(nx) setTimeout(()=>showSurprise(nx[0],nx[1]),350); };
+  if(!replay) chime("milestone");
+}
+function checkMilestones(){ const c=opened.size; const due=MILESTONES.filter(m=>c>=m.at && !msSeen.has(m.at));
+  if(!due.length) return; const m=due[due.length-1]; due.forEach(x=>msSeen.add(x.at)); saveMs(); setTimeout(()=>showSurprise(m,false), 1200); }
+function applyExtras(){ const x=extrasFor(opened.size); [lg,bqSmall,bqBig].forEach(r=>r.extras=x); }
+
+// ----- soft chime (made in the browser, no sound files) -----
+let AC=null, soundOn=false; try{ soundOn=localStorage.getItem("moni-sound")==="1"; }catch(e){}
+function unlockAudio(){ if(!soundOn) return; try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} }
+function note(f, at, len, vol){
+  const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain(), g2=AC.createGain(), lp=AC.createBiquadFilter();
+  o.type="sine"; o.frequency.value=f; o2.type="sine"; o2.frequency.value=f*3.01;
+  lp.type="lowpass"; lp.frequency.value=3200;
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(vol,at+.012); g.gain.exponentialRampToValueAtTime(.0001,at+len);
+  g2.gain.setValueAtTime(0,at); g2.gain.linearRampToValueAtTime(vol*.18,at+.006); g2.gain.exponentialRampToValueAtTime(.0001,at+len*.35);
+  o.connect(g); o2.connect(g2); g.connect(lp); g2.connect(lp); lp.connect(chime.bus);
+  o.start(at); o2.start(at); o.stop(at+len+.05); o2.stop(at+len+.05);
+}
+function chime(kind, delay, seed){
+  if(!soundOn||!AC||AC.state!=="running") return;
+  if(!chime.bus){ const bus=AC.createGain(), dl=AC.createDelay(), fb=AC.createGain(), wet=AC.createGain();
+    bus.gain.value=.5; dl.delayTime.value=.27; fb.gain.value=.32; wet.gain.value=.35;
+    bus.connect(AC.destination); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(AC.destination); chime.bus=bus; }
+  const P=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98];
+  const t=AC.currentTime+(delay||0);
+  if(kind==="milestone"){ [0,2,4,5,7,8].forEach((i,k)=>note(P[i],t+k*.13,2.2,.16)); note(P[5]/2,t,3,.08); return; }
+  if(kind==="heart"){ note(P[5],t,.7,.12); note(P[7],t+.09,.9,.1); return; }
+  const r=rng(seed||1); let i=(r()*3)|0;
+  for(let k=0;k<4;k++){ note(P[i],t+k*.21,1.8,.13); i=Math.min(P.length-1,i+1+((r()*2)|0)); }
+  note(P[0]/2,t,2.4,.06);
+}
+function setSound(on){ soundOn=on; try{ localStorage.setItem("moni-sound",on?"1":"0"); }catch(e){}
+  const b=$("snd"); b.textContent=on?"♪ on":"♪ off"; b.setAttribute("aria-pressed",on); if(on){ unlockAudio(); setTimeout(()=>chime("heart"),60); } }
+document.addEventListener("pointerdown", unlockAudio, true);
+$("snd").addEventListener("click", ()=>setSound(!soundOn));
+setSound(soundOn);
+
+// ----- the collected bouquet -----
+const TIERS=[[1,64],[5,74],[10,84],[20,94],[35,104],[50,114],[75,124],[100,134],[150,146],[200,156],[250,166],[300,176],[365,190]];
+const tierOf=c=>{ let t=0; TIERS.forEach((x,i)=>{ if(c>=x[0]) t=i; }); return t; };
+const bqSmall=new LetterGarden($("bqwcv"), null, {mode:"bouquet",fps:15,tilt:26,minFont:4,maxFont:6,fontDiv:24});
+const bqBig=new LetterGarden($("bqcv"), null, {mode:"bouquet",fps:30,tilt:26,minFont:6.5,maxFont:11,fontDiv:58});
+function bouquetKeys(max){ const days=[...opened].filter(n=>n>=1&&n<=DAYS).sort((a,b)=>a-b);
+  let pick=days; if(days.length>max){ pick=[]; for(let i=0;i<max;i++) pick.push(days[Math.round(i*(days.length-1)/(max-1))]); }
+  return pick.map(n=>YEAR[n-1].flower); }
+let lastCount=-1;
+function updateBouquet(animate){
+  const c=opened.size, w=$("bqw");
+  if(!c){ w.classList.remove("show"); bqSmall.stop(); return; }
+  w.classList.add("show"); $("bqn").textContent=c;
+  w.style.setProperty("--bq", TIERS[tierOf(c)][1]+"px");
+  if(c!==lastCount){ const grew = lastCount>0 && tierOf(c)>tierOf(lastCount);
+    applyExtras(); const px=TIERS[tierOf(c)][1]; bqSmall.fixed=[px,px*1.2]; bqSmall.resize(); bqSmall.setBouquet(bouquetKeys(40));
+    if(animate && lastCount>=0 && c>lastCount){ w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop");
+      $("bqplus").classList.add("on"); setTimeout(()=>$("bqplus").classList.remove("on"),1600);
+      if(grew) setTimeout(()=>toast("Your bouquet just grew bigger."),900); }
+    lastCount=c; }
+  bqSmall.start();
+}
+function placeWidget(){ const wide=innerWidth>=820&&innerWidth>=innerHeight; $("realPhoto").style.bottom = wide ? "" : ($("panel").offsetHeight+14)+"px";
+  const w=$("bqw"); if(!$("bloom").classList.contains("on") || (innerWidth>=820&&innerWidth>=innerHeight)){ w.style.bottom=""; return; }
+  w.style.bottom=($("panel").offsetHeight+12)+"px"; }
+function openBouquet(){
+  const keys=bouquetKeys(48), c=opened.size; $("bq").classList.add("on"); bqSmall.stop(); lg.stop();
+  const counts={}; [...opened].forEach(n=>{ const k=YEAR[n-1].flower; counts[k]=(counts[k]||0)+1; });
+  $("bqinfo").innerHTML=`<h2>Your bouquet</h2><p>${c} flower${c===1?"":"s"} collected since ${fmt(START)}${c>48?". Showing 48 of them, all wrapped together.":"."}</p>
+    <div class="chips">${Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(k=>`<span><i style="color:${toHex(FLORA[k].main.map(v=>v*.72))}">@</i>${esc(FLORA[k].name)}${counts[k]>1?" ×"+counts[k]:""}</span>`).join("")}</div>`;
+  applyExtras(); requestAnimationFrame(()=>{ bqBig.resize(); bqBig.setBouquet(keys); bqBig.t0=performance.now(); bqBig.start(); });
+}
+function closeBouquet(){ bqBig.stop(); $("bq").classList.remove("on"); if($("bloom").classList.contains("on")) lg.start(); bqSmall.start(); }
+$("bqw").addEventListener("click", openBouquet);
+$("bqclose").addEventListener("click", closeBouquet);
+
+// ----- keepsakes page -----
+function renderKeep(){
+  const list=[...favs].filter(n=>n<=DAYS).sort((a,b)=>b-a);
+  $("favlist").innerHTML = list.length ? list.map(n=>{ const e=YEAR[n-1], F=FLORA[e.flower];
+      return `<button class="favitem" data-day="${n}"><img src="${photoSrc(e.flower)}" alt="" loading="lazy"><div><div class="h"><span style="color:${toHex(F.main.map(v=>v*.72))}">@</span><b>${esc(F.name)}</b><span>day ${n} · ${fmt(e.date)}</span></div><p>${esc(e.text)}</p></div></button>`; }).join("")
+    : `<div class="empty">Tap the heart on any flower to press it here.</div>`;
+  const c=opened.size;
+  $("mslist").innerHTML = MILESTONES.map(m=>{ const on=c>=m.at;
+    return `<button class="ms ${on?"on":"off"}" data-ms="${m.at}"><div class="n">${on?"unlocked":"at"} ${m.at} flowers</div><b>${on?esc(m.title):"a surprise"}</b></button>`; }).join("");
+  $("seclist").innerHTML = SECRETS.map(x=>{ const on=msSeen.has(x.id);
+    return `<button class="ms ${on?"on":"off"}" data-sec="${x.id}"><div class="n">${on?"found":"hint: "+esc(x.hint)}</div><b>${on?esc(x.title):"???"}</b></button>`; }).join("");
+}
+$("keep").addEventListener("click", ev=>{
+  const f=ev.target.closest("[data-day]"); if(f){ location.hash="day-"+f.dataset.day; return; }
+  const sc=ev.target.closest("[data-sec]"); if(sc){ const x=SECRETS.find(y=>y.id===sc.dataset.sec); if(msSeen.has(x.id)) showSurprise(x,true); else toast("Still hidden. "+x.hint); return; }
+  const m=ev.target.closest("[data-ms]"); if(m){ const ms=MILESTONES.find(x=>x.at==m.dataset.ms);
+    if(opened.size>=ms.at) showSurprise(ms,true); else toast(`${ms.at-opened.size} more flower${ms.at-opened.size===1?"":"s"} until this one.`); }
+});
+function showKeep(){ lg.stop(); $("garden").classList.remove("on"); $("bloom").classList.remove("on"); $("keep").classList.add("on"); renderKeep(); scrollTo(0,0); $("bqw").classList.remove("show"); }
+function renderKeepButtons(){ const nx=MILESTONES.find(m=>opened.size<m.at);
+  $("favBtn").innerHTML=`${HEART}<b>Pressed flowers</b><small>${favs.size}</small>`;
+  $("msBtn").innerHTML=`<span style="color:#d89a2c">✦</span><b>Surprises</b><small>${MILESTONES.filter(m=>opened.size>=m.at).length+SECRETS.filter(x=>msSeen.has(x.id)).length} / ${MILESTONES.length+SECRETS.length}${nx?` · next at ${nx.at}`:""}</small>`; }
+
+// ----- bloom view -----
+const lg = new LetterGarden($("cv"), $("hud"));
+let current = 0;
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function showDay(n){
+  const T=todayN(); if(n<1||n>Math.min(T,DAYS)) { location.hash=""; return; }
+  current=n; const e=YEAR[n-1], F=FLORA[e.flower]; remember(n);
+  $("garden").classList.remove("on"); $("keep").classList.remove("on"); $("bloom").classList.add("on");
+  $("prev").disabled = n<=1; $("next").disabled = n>=Math.min(T,DAYS);
+  let gemHtml="";
+  if(e.gem){ const ks = e.gem==="both"?["diamond","aquamarine"]:[e.gem];
+    gemHtml = ks.map(k=>{ const g=GEMS[k]; return `<div class="gemnote">◆ ${g.name}, ${g.month}'s birthstone (${g.who}). ${g.means}</div>`; }).join(""); }
+  $("panel").innerHTML = `
+    <button class="fav ${favs.has(n)?"on":""}" id="favT" aria-pressed="${favs.has(n)}" aria-label="Keep this note in pressed flowers">${HEART}</button>
+    <div class="dayline">day ${pad(n)} / ${DAYS} · ${fmt(e.date)}</div>
+    ${e.title?`<div class="kicker">${esc(e.title)}</div>`:""}
+    <h2>${esc(F.name)}</h2><div class="sci">${esc(F.sci)}</div>
+    <div class="means"><span>means:</span> ${esc(F.means)}</div>
+    <p class="msg">${esc(e.text)}</p>
+    ${gemHtml}
+    <div class="fact">${esc(F.fact)}</div>
+    <div id="together"></div>
+    <div class="credit">Photo of a real ${esc(F.name.toLowerCase())}: ${photoCredit(e.flower)}</div>`;
+  $("panel").scrollTop=0;
+  $("favT").onclick=()=>{ const b=$("favT"); if(favs.has(n)){ favs.delete(n); b.classList.remove("on"); toast("Removed from pressed flowers."); }
+    else { favs.add(n); b.classList.add("on"); b.classList.remove("burst"); void b.offsetWidth; b.classList.add("burst"); chime("heart"); const br=b.getBoundingClientRect(); heartBurst(br.left+br.width/2, br.top+br.height/2, 10); toast("Pressed and kept. Find it in your garden."); }
+    b.setAttribute("aria-pressed",favs.has(n)); saveFavs(); syncFav(n, favs.has(n)); if(favs.size>=10) unlockSecret("s-press",1200); };
+  renderTogether(n);
+  applyExtras(); chime("bloom", 1.05, n*31+7);
+  lg.panelTop = ()=> innerWidth>=820 && innerWidth>=innerHeight ? 1 : (1 - $("panel").offsetHeight/innerHeight);
+  lg.resize(); lg.prepare(F, n, e.gem||null); lg.start();
+  const rp=$("realPhoto"); rp.classList.remove("on"); $("realImg").src=photoSrc(e.flower); $("realImg").alt="A real "+F.name;
+  clearTimeout(showDay.t1); clearTimeout(showDay.t2);
+  showDay.t1=setTimeout(()=>{ rp.classList.add("on"); },2600);
+  showDay.t2=setTimeout(()=>{ const r=$("cv").getBoundingClientRect(); heartBurst(r.left+r.width/2, r.top+lg.oy, 14); },1500);
+  placeWidget(); setTimeout(()=>{ updateBouquet(true); checkMilestones(); }, 2600);
+  const hr=new Date().getHours(); if(hr>=23||hr<4) unlockSecret("s-night",4200); else if(hr>=5&&hr<8) unlockSecret("s-morning",4200);
+}
+function showGarden(){ lg.stop(); $("bloom").classList.remove("on"); $("keep").classList.remove("on"); $("garden").classList.add("on"); renderGarden(); renderKeepButtons(); placeWidget(); lastCount=-2; updateBouquet(true); }
+function route(){ $("surprise").classList.remove("on"); const m=/^#day-(\d+)$/.exec(location.hash); if(m){ $("keep").classList.remove("on"); showDay(+m[1]); } else if(location.hash==="#keepsakes") showKeep(); else showGarden(); }
+$("back").onclick = ()=>{ history.length>1 && /^#day-/.test(location.hash) ? (location.hash="") : showGarden(); };
+$("prev").onclick = ()=>{ location.hash="day-"+(current-1); };
+$("next").onclick = ()=>{ location.hash="day-"+(current+1); };
+let taps=[]; $("cv").addEventListener("click", ()=>{ const now=Date.now(); taps=taps.filter(x=>now-x<4000); taps.push(now);
+  if(taps.length>=7){ taps=[]; unlockSecret("s-tap",100); } else if(taps.length===1) lg.replay(); });
+addEventListener("hashchange", route);
+let rt; addEventListener("resize", ()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if($("bloom").classList.contains("on")) lg.resize(); placeWidget(); if($("bq").classList.contains("on")) bqBig.resize(); },150); });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ lg.stop(); bqSmall.stop(); bqBig.stop(); return; }
+  if($("bq").classList.contains("on")) bqBig.start(); else { if($("bloom").classList.contains("on")) lg.start(); else renderGarden(); updateBouquet(false); } });
+// ----- shared garden (Supabase). Runs only when config.js holds a project. -----
+const CFG = window.GARDEN_CONFIG || {};
+const SYNC_ON = !!(CFG.supabaseUrl && CFG.supabaseKey);
+let SB = null, ME = null, PARTNER = null, MEMBERS = {}, OPENS = [], REPLIES = [], PHOTOS_DB = [], syncReady = false, signedURL = {};
+const nameOf = em => MEMBERS[em] || (em ? em.split("@")[0] : "");
+const timeOf = iso => { const d = new Date(iso); let h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12; return `${h}:${m} ${ap}`; };
+const whenOf = iso => { const d = new Date(iso), t = new Date(); const same = d.toDateString() === t.toDateString(); return (same ? "today" : `${d.getDate()} ${MON[d.getMonth()]}`) + ", " + timeOf(iso); };
+function saveOpenedLocal() { try { localStorage.setItem("moni-garden-v1", JSON.stringify([...opened])); } catch (e) {} }
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+
+async function syncStart() {
+  if (!SYNC_ON) return;
+  try { if (!window.supabase) await loadScript("supabase.js"); }
+  catch (e) { toast("Couldn't reach the shared garden. Showing this device only."); return; }
+  SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  SB.auth.onAuthStateChange((ev, s) => {
+    if (s && s.user && !ME) setTimeout(() => afterSignIn(s), 0);
+    if (ev === "SIGNED_OUT") { ME = null; syncReady = false; showAuth(); }
+  });
+  const { data } = await SB.auth.getSession();
+  if (data && data.session) afterSignIn(data.session); else showAuth();
+}
+
+// ----- sign in -----
+function showAuth(msg) { $("auth").classList.add("on"); $("authMsg").textContent = msg || ""; }
+function hideAuth() { $("auth").classList.remove("on"); }
+$("authForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const email = $("authEmail").value.trim().toLowerCase(), pass = $("authPass").value, isNew = ev.submitter && ev.submitter.id === "authNew";
+  if (!email || pass.length < 6) { $("authMsg").textContent = "Type your email and a password of at least 6 characters."; return; }
+  $("authMsg").textContent = isNew ? "Creating your account…" : "Signing in…";
+  const r = isNew ? await SB.auth.signUp({ email, password: pass }) : await SB.auth.signInWithPassword({ email, password: pass });
+  if (r.error) { $("authMsg").textContent = isNew && /registered|exists/i.test(r.error.message) ? "This email already has an account. Tap Sign in instead." : r.error.message; return; }
+  if (isNew && !r.data.session) { $("authMsg").textContent = "Account made. Email confirmation is still switched on in Supabase, so turn it off (see the steps), then tap Sign in."; return; }
+});
+$("authLocal").addEventListener("click", () => { hideAuth(); toast("Using this device only. Sign in later from the garden."); });
+
+async function afterSignIn(session) {
+  if (ME) return;
+  ME = (session.user.email || "").toLowerCase();
+  const m = await SB.from("members").select("email,name");
+  if (m.error || !m.data || !m.data.some(x => x.email === ME)) {
+    ME = null; await SB.auth.signOut();
+    showAuth("This garden is only for two people, and this email isn't one of them. Check the emails in setup.sql.");
+    return;
+  }
+  hideAuth();
+  MEMBERS = {}; m.data.forEach(x => MEMBERS[x.email] = x.name);
+  PARTNER = (m.data.find(x => x.email !== ME) || {}).email || null;
+  await loadShared();
+  subscribeShared();
+}
+
+async function loadShared() {
+  const [o, f, r, p] = await Promise.all([
+    SB.from("opens").select("day,email,opened_at"),
+    SB.from("favourites").select("day").eq("email", ME),
+    SB.from("replies").select("id,day,email,body,created_at").order("created_at"),
+    SB.from("photos").select("id,day,email,path,created_at").order("created_at")]);
+  if (o.error || f.error || r.error || p.error) { toast("Couldn't load the shared garden right now."); return; }
+  OPENS = o.data; REPLIES = r.data; PHOTOS_DB = p.data;
+  // flowers opened on this device before signing in go up too
+  const mine = new Set(OPENS.filter(x => x.email === ME).map(x => x.day));
+  const up = [...opened].filter(n => n >= 1 && n <= DAYS && !mine.has(n)).map(day => ({ day, email: ME }));
+  if (up.length) { const u = await SB.from("opens").upsert(up, { onConflict: "day,email", ignoreDuplicates: true }); if (!u.error) up.forEach(x => OPENS.push({ ...x, opened_at: new Date().toISOString() })); }
+  OPENS.forEach(x => opened.add(x.day)); saveOpenedLocal();
+  const dbFav = new Set(f.data.map(x => x.day)), favUp = [...favs].filter(n => !dbFav.has(n)).map(day => ({ day, email: ME }));
+  if (favUp.length) await SB.from("favourites").upsert(favUp, { onConflict: "day,email", ignoreDuplicates: true });
+  dbFav.forEach(n => favs.add(n)); saveFavs();
+  // "thinking of you" taps that arrived while away
+  let seen = 0; try { seen = +localStorage.getItem("moni-nudge-seen") || 0; } catch (e) {}
+  const nd = await SB.from("nudges").select("email,created_at").gt("created_at", new Date(seen || Date.now() - 864e5).toISOString());
+  const missed = (nd.data || []).filter(x => x.email !== ME);
+  try { localStorage.setItem("moni-nudge-seen", Date.now()); } catch (e) {}
+  syncReady = true;
+  refreshViews();
+  if (missed.length) setTimeout(() => { heartRain(); toast(`${nameOf(missed[0].email)} thought of you ${missed.length === 1 ? "once" : missed.length + " times"} while you were away.`); }, 900);
+}
+
+function subscribeShared() {
+  SB.channel("garden")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "opens" }, ({ new: r }) => {
+      OPENS.push(r); const fresh = !opened.has(r.day); opened.add(r.day); saveOpenedLocal();
+      if (r.email !== ME) toast(`${nameOf(r.email)} just opened day ${r.day}'s flower.`);
+      if (fresh) updateBouquet(true); refreshViews(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "replies" }, ({ new: r }) => {
+      if (REPLIES.some(x => x.id === r.id)) return; REPLIES.push(r);
+      if (r.email !== ME) { toast(`${nameOf(r.email)} wrote on day ${r.day}: “${r.body.slice(0, 60)}${r.body.length > 60 ? "…" : ""}”`); chime("heart"); }
+      refreshViews(); })
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "replies" }, ({ old: r }) => { REPLIES = REPLIES.filter(x => x.id !== r.id); refreshViews(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "photos" }, ({ new: r }) => {
+      if (PHOTOS_DB.some(x => x.id === r.id)) return; PHOTOS_DB.push(r);
+      if (r.email !== ME) toast(`${nameOf(r.email)} added a photo to day ${r.day}.`);
+      refreshViews(); })
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "photos" }, ({ old: r }) => { PHOTOS_DB = PHOTOS_DB.filter(x => x.id !== r.id); refreshViews(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "nudges" }, ({ new: r }) => {
+      if (r.email === ME) return; try { localStorage.setItem("moni-nudge-seen", Date.now()); } catch (e) {}
+      heartRain(); chime("heart"); toast(`${nameOf(r.email)} is thinking of you right now.`); })
+    .subscribe();
+}
+
+function refreshViews() {
+  if ($("garden").classList.contains("on")) renderGarden();
+  if ($("bloom").classList.contains("on") && current) renderTogether(current);
+  renderKeepButtons();
+}
+
+// ----- writes -----
+function syncOpen(n) { if (!syncReady) return; if (OPENS.some(x => x.day === n && x.email === ME)) return;
+  OPENS.push({ day: n, email: ME, opened_at: new Date().toISOString() });
+  SB.from("opens").upsert({ day: n, email: ME }, { onConflict: "day,email", ignoreDuplicates: true }).then(r => { if (r.error) toast("Couldn't save that to the shared garden."); }); }
+function syncFav(n, on) { if (!syncReady) return;
+  (on ? SB.from("favourites").upsert({ day: n, email: ME }, { onConflict: "day,email", ignoreDuplicates: true }) : SB.from("favourites").delete().eq("day", n).eq("email", ME))
+    .then(r => { if (r.error) toast("Couldn't save that favourite to the shared garden."); }); }
+async function sendNudge() {
+  if (!syncReady) { toast("Sign in to the shared garden to send this."); return; }
+  const r = await SB.from("nudges").insert({ email: ME });
+  if (r.error) { toast("Couldn't send it. Try again in a moment."); return; }
+  const b = $("nudgeBtn").getBoundingClientRect(); heartBurst(b.left + b.width / 2, b.top + b.height / 2, 14); chime("heart");
+  toast(`Sent. ${nameOf(PARTNER) || "They"} will see hearts.`);
+}
+
+// ----- garden: who opened today, and the "thinking of you" button -----
+function renderSyncGarden(T) {
+  const box = $("syncBar"); if (!box) return;
+  if (!SYNC_ON) { box.innerHTML = ""; return; }
+  if (!syncReady) { box.innerHTML = ME ? "" : `<button class="linkbtn" id="signInBtn">Sign in to share this garden</button>`; const s = $("signInBtn"); if (s) s.onclick = () => showAuth(); return; }
+  const p = PARTNER ? OPENS.find(x => x.day === T && x.email === PARTNER) : null, pn = esc(nameOf(PARTNER) || "They");
+  box.innerHTML = `<div class="presence">${PARTNER ? (p ? `${pn} opened today's flower at ${timeOf(p.opened_at)}` : `${pn} hasn't opened today's flower yet`) : "Waiting for the second person to sign in"}</div>
+    <button class="nudge" id="nudgeBtn">${HEART}<span>Thinking of you</span></button>`;
+  $("nudgeBtn").onclick = sendNudge;
+  // little marks on days that have replies or photos
+  const busy = new Set([...REPLIES, ...PHOTOS_DB].map(x => x.day));
+  document.querySelectorAll(".cell[data-day]").forEach(c => c.classList.toggle("talk", busy.has(+c.dataset.day)));
+}
+
+// ----- flower panel: photos and replies for that day -----
+let togOpen = false;
+function renderTogether(n) {
+  const box = $("together"); if (!box) return;
+  if (!syncReady) { box.innerHTML = ""; return; }
+  const ta = $("replyT"), draft = ta ? ta.value : "", hadFocus = ta && document.activeElement === ta;
+  const ph = PHOTOS_DB.filter(x => x.day === n), rp = REPLIES.filter(x => x.day === n);
+  const sum = [rp.length ? `${rp.length} ${rp.length === 1 ? "reply" : "replies"}` : "", ph.length ? `${ph.length} ${ph.length === 1 ? "photo" : "photos"}` : ""].filter(Boolean).join(" · ");
+  box.innerHTML = `<details class="tog" ${togOpen ? "open" : ""}><summary><span>${HEART} write back</span><small>${sum || "nothing yet"}</small></summary>
+    <div class="thread">${rp.length ? rp.map(x => `<div class="bub ${x.email === ME ? "me" : "you"}"><p>${esc(x.body)}</p><small>${esc(nameOf(x.email))} · ${whenOf(x.created_at)}</small></div>`).join("") : `<div class="hint">No replies yet. Write the first one.</div>`}</div>
+    <form class="replyf" id="replyF"><textarea id="replyT" rows="2" maxlength="1000" placeholder="Write to ${esc(nameOf(PARTNER) || "them")}…"></textarea><button class="cta" type="submit">send</button></form>
+    <div class="pgrid">${ph.map(x => `<figure data-path="${esc(x.path)}" data-who="${esc(nameOf(x.email))}"><img alt="A photo ${esc(nameOf(x.email))} added"><figcaption>${esc(nameOf(x.email))}</figcaption></figure>`).join("")}
+      <label class="addph"><input type="file" accept="image/*" id="phIn"><span>+</span><small>photo</small></label></div></details>`;
+  box.querySelector("details").addEventListener("toggle", e => { togOpen = e.target.open; placeWidget(); });
+  if (draft) $("replyT").value = draft; if (hadFocus) $("replyT").focus();
+  const need = ph.map(x => x.path).filter(p => !signedURL[p]);
+  const fill = () => box.querySelectorAll("figure[data-path]").forEach(f => { const u = signedURL[f.dataset.path]; if (u) f.querySelector("img").src = u; });
+  if (need.length) SB.storage.from("photos").createSignedUrls(need, 3600 * 6).then(({ data }) => { (data || []).forEach(d => { if (d.signedUrl) signedURL[d.path] = d.signedUrl; }); fill(); }); else fill();
+  box.querySelectorAll("figure[data-path]").forEach(f => f.onclick = () => { const u = signedURL[f.dataset.path]; if (!u) return;
+    $("pbImg").src = u; $("pbName").textContent = f.dataset.who + "'s photo · day " + n; $("pbCredit").textContent = ""; $("photoBox").classList.add("on","own"); });
+  $("phIn").onchange = e => { const file = e.target.files[0]; if (file) uploadPhoto(n, file); };
+  $("replyF").onsubmit = async e => { e.preventDefault(); const t = $("replyT").value.trim(); if (!t) return;
+    $("replyT").disabled = true;
+    const r = await SB.from("replies").insert({ day: n, email: ME, body: t }).select().single();
+    $("replyT").disabled = false;
+    if (r.error) { toast("Couldn't send that. Try again."); return; }
+    $("replyT").value = "";
+    if (!REPLIES.some(x => x.id === r.data.id)) REPLIES.push(r.data); renderTogether(n); chime("heart"); };
+  placeWidget();
+}
+function shrinkImage(file) {
+  return new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/jpeg", .82); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("not an image")); }; img.src = url; });
+}
+async function uploadPhoto(n, file) {
+  toast("Adding your photo…");
+  let blob; try { blob = await shrinkImage(file); } catch (e) { toast("That file doesn't look like a photo."); return; }
+  const path = `${n}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const up = await SB.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" });
+  if (up.error) { toast("Couldn't upload the photo. Try again."); return; }
+  const r = await SB.from("photos").insert({ day: n, email: ME, path }).select().single();
+  if (r.error) { toast("Couldn't save the photo. Try again."); return; }
+  if (!PHOTOS_DB.some(x => x.id === r.data.id)) PHOTOS_DB.push(r.data);
+  toast("Photo added."); renderTogether(n);
+}
+
+route();
+syncStart();
+
+window.__garden = {SECRETS, unlockSecret, extrasFor, YEAR, lg, showDay, FLORA, opened, updateBouquet, bqSmall, bqBig, openBouquet, remember, favs, checkMilestones, showSurprise, MILESTONES, applyExtras, renderKeep};
+}
+</script>
+</body>
+</html>
