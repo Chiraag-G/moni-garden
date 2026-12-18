@@ -1,0 +1,16 @@
+{
+  "name": "A flower a day for Moni",
+  "short_name": "garden{moni}",
+  "description": "One flower a day, for a year.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe9f0",
+  "theme_color": "#ffd9e6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
