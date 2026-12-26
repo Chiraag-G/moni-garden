@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>garden update</title>
+<style>body{margin:0 auto;max-width:460px;padding:32px 20px;font:16px/1.5 system-ui,sans-serif;color:#3a1a2c;background:#fff3f7}input,button{font:inherit;width:100%;margin:10px 0}button{min-height:48px;border:0;border-radius:999px;background:#d43d78;color:#fff;font-weight:600}button:disabled{opacity:.5}</style></head>
+<body><h1>Update the garden</h1><p id="m" role="status">Checking who you are.</p>
+<label for="file">New garden file</label><input type="file" id="file" accept=".html,text/html"><button id="go" disabled>Upload</button>
+<script src="config.js"></script><script src="supabase.js"></script>
+<script>
+(async function(){
+  var m=document.getElementById("m"),f=document.getElementById("file"),go=document.getElementById("go"),C=window.GARDEN_CONFIG;
+  var sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession(); if(!s.data.session){m.textContent="Sign in on the garden page first, then come back here.";return;}
+  var g=await sb.rpc("is_gardener"); if(!g.data){m.textContent="This account can't update the garden.";return;}
+  m.textContent="Choose the file, then upload. It goes behind the login, not onto GitHub.";
+  f.onchange=function(){go.disabled=!f.files[0];};
+  go.onclick=async function(){go.disabled=true;m.textContent="Uploading.";
+    var t=await f.files[0].text(); if(t.indexOf("garden-app-v1")<0){m.textContent="That doesn't look like the garden file. Nothing was changed.";return;}
+    var b=sb.storage.from("vault"),o={upsert:true,contentType:"text/html",cacheControl:"0"};
+    var old=await b.download("app.html"); if(old.data) await b.upload("app.previous.html",old.data,o);
+    var r=await b.upload("app.html",new Blob([t],{type:"text/html"}),o);
+    m.textContent=r.error?"Upload failed: "+r.error.message:"Done. The new version is live for both of you."; go.disabled=false;};
+})();
+</script></body></html>
